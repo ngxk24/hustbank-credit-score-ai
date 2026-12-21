@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUSTBank Digital Credit — Bảng Điều Khiển Điểm Tín Dụng AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/portal.css" />
+</head>
+<body>
+  <!-- TOP APP SHELL BAR (Chase Credit Journey × Mercury style) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark">HB</div>
+        <div class="brand-meta">
+          <strong>HUSTBank Digital Credit</strong>
+          <span>CreditWise AI · Champion XGBoost I 1.1</span>
+        </div>
+      </a>
+
+      <nav class="seg-nav" aria-label="Điều hướng chính">
+        <button type="button" class="seg-btn active" data-view="overview" onclick="switchView('overview')">Tổng quan tín dụng</button>
+        <button type="button" class="seg-btn" data-view="assess" onclick="switchView('assess')">Hồ sơ &amp; Thẩm định</button>
+        <button type="button" class="seg-btn" data-view="simulator" onclick="switchView('simulator')">Mô phỏng điểm</button>
+        <button type="button" class="seg-btn" data-view="batch" onclick="switchView('batch')">Duyệt lô Chi nhánh</button>
+      </nav>
+
+      <div class="top-right">
+        <div class="curr-toggle" title="Chuyển đổi hiển thị tiền tệ (USD gốc / quy đổi VND)">
+          <button type="button" class="curr-btn active" id="curr-usd" onclick="setCurrency('USD')">USD</button>
+          <button type="button" class="curr-btn" id="curr-vnd" onclick="setCurrency('VND')">VND</button>
+        </div>
+        <a href="/lab" class="btn btn-lab">📊 So sánh 15 Mô hình ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ================================================================= -->
+    <!-- VIEW 1: CREDIT OVERVIEW BENTO DASHBOARD (Credit Karma × Experian) -->
+    <!-- ================================================================= -->
+    <section id="view-overview" class="view-panel active">
+      <!-- Context Header & Quick Real-Profile Switcher -->
+      <div class="context-bar">
+        <div class="ctx-greeting">
+          <h1 id="ov-greeting">Hồ sơ tín dụng — Nguyễn Minh Khang</h1>
+          <p id="ov-submeta">Kỹ sư · 34 tuổi · Kỳ thẩm định Tháng 8 · Dữ liệu chuẩn hóa BLS &amp; FRED</p>
+        </div>
+        <div class="ctx-controls no-print">
+          <button type="button" class="profile-pill good" id="pill-Good" onclick="fillRealPreset('Good', false)">
+            <span class="dot"></span>Trần Gia Huy (Good)
+          </button>
+          <button type="button" class="profile-pill std" id="pill-Standard" onclick="fillRealPreset('Standard', false)">
+            <span class="dot"></span>Lê Thu Thảo (Standard)
+          </button>
+          <button type="button" class="profile-pill poor" id="pill-Poor" onclick="fillRealPreset('Poor', false)">
+            <span class="dot"></span>Phạm Quốc Bảo (Poor)
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="switchView('assess')">✏️ Sửa hồ sơ</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ In phiếu</button>
+        </div>
+      </div>
+
+      <!-- ROW 1: ASYMMETRIC HERO BENTO GRID -->
+      <div class="hero-bento">
+        <!-- LEFT HERO TILE: 5-SEGMENT FICO-STYLE CREDIT SCORE CARD -->
+        <div class="bento-card score-hero-card">
+          <div>
+            <div class="card-head">
+              <div>
+                <div class="card-title">Điểm tín dụng quy đổi &amp; Phân hạng AI</div>
+                <div class="card-sub" id="ov-ref-meta">Mã tra cứu: -- · Xử lý trực tiếp bởi Champion XGBoost I 1.1</div>
+              </div>
+              <span class="live-badge" id="ov-latency-badge">
+                <span class="pulse-dot"></span>Đang tính...
+              </span>
+            </div>
+
+            <div class="gauge-stage" id="ov-gauge-slot">
+              <p style="color:var(--muted); padding:32px 0;">Đang tải kết quả thẩm định từ mô hình AI...</p>
+            </div>
+
+            <div class="prob-block" id="ov-prob-slot"></div>
+          </div>
+
+          <div>
+            <div class="shield-row no-print">
+              <div class="shield-info">
+                <strong>Lá chắn phòng thủ rủi ro (Cost-Aware Bayes)</strong>
+                <span>Tối ưu ma trận chi phí ngân hàng · Tăng Recall nợ xấu lên 76,1%, giảm 46% tổn thất</span>
+              </div>
+              <label class="switch" aria-label="Bật chế độ Cost-Aware Bayes">
+                <input type="checkbox" id="ov-cost-aware" onchange="syncCostAware(this.checked)" />
+                <span class="sw-slider"></span>
+              </label>
+            </div>
+            <p class="disclaimer-note">
+              * Thang điểm 300–850 là chỉ số trực quan quy đổi từ phân bố xác suất 3 lớp (Poor / Standard / Good) của mô hình XGBoost I 1.1 nhằm hỗ trợ đọc nhanh; kết quả mang tính tham khảo thẩm định, không thay thế điểm CIC/FICO chính thức.
+            </p>
+          </div>
+        </div>
+
+        <!-- RIGHT BENTO STACK: APPROVAL ODDS CARD + LIVE SHAP HELPING/HURTING -->
+        <div class="hero-right-stack">
+          <!-- CARD A: APPROVAL ODDS & VIRTUAL CARD (Credit Karma + Chase) -->
+          <div class="bento-card">
+            <div class="card-head" style="margin-bottom:12px;">
+              <div>
+                <div class="card-title">Đề xuất sản phẩm &amp; Tỷ lệ phê duyệt</div>
+                <div class="card-sub">Tự động cá nhân hóa theo phân hạng AI &amp; thu nhập thực nhận</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm no-print" onclick="switchView('simulator')">Mô phỏng tăng điểm →</button>
+            </div>
+            <div class="offer-bento" id="ov-offer-slot"></div>
+          </div>
+
+          <!-- CARD B: WHAT'S HELPING VS HURTING (Experian × Live TreeSHAP) -->
+          <div class="bento-card" style="flex:1;">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div>
+                <div class="card-title">Yếu tố tác động trực tiếp (Live TreeSHAP)</div>
+                <div class="card-sub" id="ov-shap-sub">Phân rã đóng góp dương / âm vào xác suất hạng dự đoán</div>
+              </div>
+              <a href="/lab" class="btn btn-outline btn-sm no-print">Xem 15 mô hình ↗</a>
+            </div>
+            <div class="shap-split" id="ov-shap-slot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 2: 6 CREDIT FACTORS BENTO GRID (Credit Karma × Capital One CreditWise) -->
+      <div class="section-header-row">
+        <div>
+          <h2>6 yếu tố cấu thành sức khỏe tín dụng</h2>
+          <p>Theo chuẩn phân tích Credit Karma &amp; CreditWise — nhấn vào từng thẻ để xem chi tiết ngưỡng chuẩn và khuyến nghị.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm no-print" onclick="toggleAllFactors()">Mở / Thu gọn chi tiết</button>
+      </div>
+      <div class="factors-grid" id="ov-factors-grid"></div>
+
+      <!-- ROW 3: 90-DAY ACTION PLAN & SESSION HISTORY -->
+      <div class="bottom-bento">
+        <div class="bento-card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Lộ trình cải thiện điểm 90 ngày</div>
+              <div class="card-sub">Khuyến nghị tự động theo cấu trúc rủi ro của hồ sơ hiện tại</div>
+            </div>
+          </div>
+          <ul class="action-list" id="ov-action-list"></ul>
+          <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchView('simulator')">✦ Thử kịch bản tăng điểm ngay</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchView('assess')">Chỉnh sửa thông số hồ sơ</button>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Lịch sử thẩm định phiên làm việc</div>
+              <div class="card-sub">Lưu tối đa 12 hồ sơ gần nhất trên trình duyệt (chống mất dữ liệu khi đối chiếu)</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm no-print" onclick="clearHistory()">Xóa lịch sử</button>
+          </div>
+          <div class="table-wrap">
+            <table id="history-table">
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Khách hàng</th>
+                  <th>Nghề nghiệp</th>
+                  <th>Dư nợ</th>
+                  <th>Điểm</th>
+                  <th>Hạng AI</th>
+                  <th>Luồng duyệt</th>
+                  <th>Hạn mức dự kiến</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 2: 3-STEP GUIDED PROFILE & ASSESSMENT WIZARD                 -->
+    <!-- ================================================================= -->
+    <section id="view-assess" class="view-panel">
+      <div class="context-bar">
+        <div class="ctx-greeting">
+          <h1>Nhập &amp; Cập nhật Hồ sơ Thẩm định Tín dụng</h1>
+          <p>Hoàn tất 3 bước ngắn gọn — hệ thống kiểm tra hợp lệ từng trường và chấm điểm ngay bằng XGBoost I 1.1.</p>
+        </div>
+        <div class="ctx-controls">
+          <button type="button" class="profile-pill good" onclick="fillRealPreset('Good', true)"><span class="dot"></span>Mẫu Good</button>
+          <button type="button" class="profile-pill std" onclick="fillRealPreset('Standard', true)"><span class="dot"></span>Mẫu Standard</button>
+          <button type="button" class="profile-pill poor" onclick="fillRealPreset('Poor', true)"><span class="dot"></span>Mẫu Poor</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchView('overview')">← Quay lại Tổng quan</button>
+        </div>
+      </div>
+
+      <div class="assess-layout">
+        <div class="bento-card">
+          <div id="form-error-banner" class="alert-banner" role="alert"></div>
+
+          <div class="stepper">
+            <button type="button" class="step-tab active" data-step="1" onclick="goStep(1)">
+              <span class="step-num">1</span>
+              <div><strong>Cá nhân &amp; Thu nhập</strong><small>Nghề nghiệp, lương, số dư</small></div>
+            </button>
+            <button type="button" class="step-tab" data-step="2" onclick="goStep(2)">
+              <span class="step-num">2</span>
+              <div><strong>Thẻ &amp; Khoản vay</strong><small>Danh mục vay, trả góp</small></div>
+            </button>
+            <button type="button" class="step-tab" data-step="3" onclick="goStep(3)">
+              <span class="step-num">3</span>
+              <div><strong>Lịch sử tín dụng</strong><small>Dư nợ, lãi suất, trễ hạn</small></div>
+            </button>
+          </div>
+
+          <form id="portal-form" novalidate>
+            <!-- STEP 1 -->
+            <div class="step-pane active" id="step-1">
+              <div class="f-grid">
+                <div class="f-group">
+                  <label>Họ và tên khách hàng <small>(Hiển thị trên phiếu &amp; thẻ)</small></label>
+                  <input type="text" id="customer-name" value="Nguyễn Minh Khang" maxlength="60" placeholder="Nhập họ tên..." />
+                </div>
+                <div class="f-group">
+                  <label>Độ tuổi <small>(14 – 100)</small></label>
+                  <input type="number" name="Age" value="34" min="14" max="100" required />
+                </div>
+                <div class="f-group">
+                  <label>Nghề nghiệp hiện tại <small>(Đối chiếu chuẩn lương BLS)</small></label>
+                  <select name="Occupation">
+                    <option value="Engineer" selected>Kỹ sư (Engineer)</option>
+                    <option value="Developer">Lập trình viên (Developer)</option>
+                    <option value="Doctor">Bác sĩ (Doctor)</option>
+                    <option value="Accountant">Kế toán / Kiểm toán (Accountant)</option>
+                    <option value="Architect">Kiến trúc sư (Architect)</option>
+                    <option value="Lawyer">Luật sư (Lawyer)</option>
+                    <option value="Manager">Quản lý (Manager)</option>
+                    <option value="Media_Manager">Quản lý Truyền thông (Media Manager)</option>
+                    <option value="Scientist">Nhà khoa học (Scientist)</option>
+                    <option value="Teacher">Giáo viên (Teacher)</option>
+                    <option value="Entrepreneur">Doanh nhân (Entrepreneur)</option>
+                    <option value="Journalist">Nhà báo (Journalist)</option>
+                    <option value="Mechanic">Kỹ thuật viên cơ khí (Mechanic)</option>
+                    <option value="Musician">Nhạc sĩ / Nghệ sĩ (Musician)</option>
+                    <option value="Writer">Nhà văn / Biên tập (Writer)</option>
+                  </select>
+                </div>
+                <div class="f-group">
+                  <label>Kỳ thẩm định <small>(Đối chiếu lãi suất Fed)</small></label>
+                  <select name="Month">
+                    <option value="January">Tháng 1</option><option value="February">Tháng 2</option>
+                    <option value="March">Tháng 3</option><option value="April">Tháng 4</option>
+                    <option value="May">Tháng 5</option><option value="June">Tháng 6</option>
+                    <option value="July">Tháng 7</option><option value="August" selected>Tháng 8</option>
+                    <option value="September">Tháng 9</option><option value="October">Tháng 10</option>
+                    <option value="November">Tháng 11</option><option value="December">Tháng 12</option>
+                  </select>
+                </div>
+                <div class="f-group">
+                  <label>Tổng thu nhập năm <small>(USD/năm)</small></label>
+                  <input type="number" name="Annual_Income" value="65000" step="0.01" min="0" required />
+                </div>
+                <div class="f-group">
+                  <label>Lương thực nhận hàng tháng <small>(USD/tháng)</small></label>
+                  <input type="number" name="Monthly_Inhand_Salary" value="5200" step="0.01" min="0" required />
+                </div>
+                <div class="f-group">
+                  <label>Số dư tài khoản cuối tháng <small>(USD)</small></label>
+                  <input type="number" name="Monthly_Balance" value="480" step="0.01" min="0" required />
+                </div>
+                <div class="f-group">
+                  <label>Đầu tư / tiết kiệm định kỳ <small>(USD/tháng)</small></label>
+                  <input type="number" name="Amount_invested_monthly" value="260" step="0.01" min="0" required />
+                </div>
+              </div>
+              <div class="step-nav">
+                <span style="font-size:0.78rem; color:var(--muted);">Bước 1 / 3 — Thông tin nhân khẩu học &amp; dòng tiền</span>
+                <button type="button" class="btn btn-navy" onclick="goStep(2)">Tiếp tục: Thẻ &amp; Khoản vay →</button>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="step-pane" id="step-2">
+              <div class="f-grid">
+                <div class="f-group">
+                  <label>Số tài khoản ngân hàng <small>(0 – 20)</small></label>
+                  <input type="number" name="Num_Bank_Accounts" value="3" min="0" max="20" required />
+                </div>
+                <div class="f-group">
+                  <label>Số thẻ tín dụng đang dùng <small>(0 – 20)</small></label>
+                  <input type="number" name="Num_Credit_Card" value="4" min="0" max="20" required />
+                </div>
+                <div class="f-group">
+                  <label>Tổng trả góp hàng tháng EMI <small>(USD)</small></label>
+                  <input type="number" name="Total_EMI_per_month" value="140" step="0.01" min="0" required />
+                </div>
+                <div class="f-group">
+                  <label>Tỷ lệ sử dụng hạn mức <small>(0 – 100%)</small></label>
+                  <input type="number" name="Credit_Utilization_Ratio" value="28.5" step="0.1" min="0" max="100" required />
+                </div>
+                <div class="f-group span-2">
+                  <label>Chọn các khoản vay đang có <small>(Nhấn để bật/tắt — tự cập nhật số khoản vay)</small></label>
+                  <div class="loan-chips" id="loan-chips">
+                    <span class="loan-chip selected" data-loan="Auto Loan">Vay mua ô tô</span>
+                    <span class="loan-chip selected" data-loan="Personal Loan">Vay tiêu dùng cá nhân</span>
+                    <span class="loan-chip" data-loan="Mortgage Loan">Vay thế chấp nhà</span>
+                    <span class="loan-chip" data-loan="Home Equity Loan">Vay vốn chủ sở hữu</span>
+                    <span class="loan-chip" data-loan="Student Loan">Vay sinh viên</span>
+                    <span class="loan-chip" data-loan="Credit-Builder Loan">Vay xây dựng tín dụng</span>
+                    <span class="loan-chip" data-loan="Debt Consolidation Loan">Vay hợp nhất nợ</span>
+                    <span class="loan-chip" data-loan="Payday Loan">Vay ngắn hạn (Payday)</span>
+                    <span class="loan-chip" data-loan="Not Specified">Khoản vay khác</span>
+                  </div>
+                  <input type="hidden" name="Type_of_Loan" id="type-of-loan-hidden" value="Auto Loan, Personal Loan" />
+                  <input type="hidden" name="Num_of_Loan" id="num-of-loan-hidden" value="2" />
+                </div>
+                <div class="f-group span-2">
+                  <label>Hành vi chi tiêu &amp; thanh toán hàng tháng</label>
+                  <select name="Payment_Behaviour">
+                    <option value="High_spent_Large_value_payments">Chi tiêu cao — Thanh toán giá trị lớn</option>
+                    <option value="High_spent_Medium_value_payments" selected>Chi tiêu cao — Thanh toán giá trị vừa</option>
+                    <option value="High_spent_Small_value_payments">Chi tiêu cao — Thanh toán giá trị nhỏ</option>
+                    <option value="Low_spent_Large_value_payments">Chi tiêu thấp — Thanh toán giá trị lớn</option>
+                    <option value="Low_spent_Medium_value_payments">Chi tiêu thấp — Thanh toán giá trị vừa</option>
+                    <option value="Low_spent_Small_value_payments">Chi tiêu thấp — Thanh toán giá trị nhỏ</option>
+                  </select>
+                </div>
+              </div>
+              <div class="step-nav">
+                <button type="button" class="btn btn-outline" onclick="goStep(1)">← Quay lại Bước 1</button>
+                <button type="button" class="btn btn-navy" onclick="goStep(3)">Tiếp tục: Lịch sử tín dụng →</button>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="step-pane" id="step-3">
+              <div class="f-grid">
+                <div class="f-group">
+                  <label>Tổng dư nợ hiện tại <small>(USD)</small></label>
+                  <input type="number" name="Outstanding_Debt" value="780" step="0.01" min="0" required />
+                </div>
+                <div class="f-group">
+                  <label>Lãi suất vay bình quân <small>(0 – 50%/năm)</small></label>
+                  <input type="number" name="Interest_Rate" value="9" step="0.5" min="0" max="50" required />
+                </div>
+                <div class="f-group">
+                  <label>Số ngày chậm thanh toán <small>(0 – 90 ngày)</small></label>
+                  <input type="number" name="Delay_from_due_date" value="6" min="0" max="90" required />
+                </div>
+                <div class="f-group">
+                  <label>Tổng số lần thanh toán chậm <small>(0 – 40 lần)</small></label>
+                  <input type="number" name="Num_of_Delayed_Payment" value="4" min="0" max="40" required />
+                </div>
+                <div class="f-group">
+                  <label>Số năm lịch sử tín dụng <small>(0 – 49 năm)</small></label>
+                  <input type="number" id="hist-years" value="20" min="0" max="49" required />
+                </div>
+                <div class="f-group">
+                  <label>Số tháng lẻ lịch sử <small>(0 – 11 tháng)</small></label>
+                  <input type="number" id="hist-months" value="0" min="0" max="11" required />
+                </div>
+                <div class="f-group">
+                  <label>Số lượt tra cứu tín dụng CIC <small>(0 – 30 lượt)</small></label>
+                  <input type="number" name="Num_Credit_Inquiries" value="3" min="0" max="30" required />
+                </div>
+                <div class="f-group">
+                  <label>Biến động hạn mức gần đây <small>(-20% đến 50%)</small></label>
+                  <input type="number" name="Changed_Credit_Limit" value="8.5" step="0.1" min="-20" max="50" required />
+                </div>
+                <div class="f-group">
+                  <label>Đánh giá cơ cấu tín dụng (Credit Mix)</label>
+                  <select name="Credit_Mix">
+                    <option value="Good" selected>Tốt (Đa dạng, lành mạnh)</option>
+                    <option value="Standard">Tiêu chuẩn (Trung bình)</option>
+                    <option value="Bad">Kém (Tập trung nợ rủi ro)</option>
+                  </select>
+                </div>
+                <div class="f-group">
+                  <label>Chỉ thanh toán số tiền tối thiểu?</label>
+                  <select name="Payment_of_Min_Amount">
+                    <option value="No" selected>Không (Trả vượt mức tối thiểu)</option>
+                    <option value="Yes">Có (Chỉ trả mức tối thiểu)</option>
+                    <option value="NM">Không ghi nhận (NM)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="shield-row">
+                <div class="shield-info">
+                  <strong>Bật lá chắn phòng thủ rủi ro (Cost-Aware Bayes)</strong>
+                  <span>Phạt nặng lỗi duyệt nhầm nợ xấu (Poor → Good) theo ma trận chi phí ngân hàng</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="portal-cost-aware" onchange="syncCostAware(this.checked)" />
+                  <span class="sw-slider"></span>
+                </label>
+              </div>
+
+              <div class="step-nav">
+                <button type="button" class="btn btn-outline" onclick="goStep(2)">← Quay lại Bước 2</button>
+                <button type="submit" class="btn btn-primary">✦ Chấm điểm &amp; Xem Bảng Tổng quan →</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- STICKY LIVE SUMMARY SIDEBAR -->
+        <div class="bento-card sticky-summary">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Trạng thái hồ sơ hiện hành</div>
+              <div class="card-sub">Tự động cập nhật sau khi bấm Chấm điểm</div>
+            </div>
+          </div>
+          <div id="assess-live-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 3: CREDITWISE INTERACTIVE SCORE SIMULATOR                    -->
+    <!-- ================================================================= -->
+    <section id="view-simulator" class="view-panel">
+      <div class="context-bar">
+        <div class="ctx-greeting">
+          <h1>Bộ Mô phỏng Điểm Tín dụng (Credit Score Simulator)</h1>
+          <p>Học theo mô hình Capital One CreditWise &amp; Credit Karma — chọn nhanh kịch bản hoặc kéo thanh trượt để gọi trực tiếp XGBoost I 1.1.</p>
+        </div>
+        <div class="ctx-controls">
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchView('overview')">← Quay lại Tổng quan</button>
+        </div>
+      </div>
+
+      <div class="bento-card">
+        <div class="card-head" style="margin-bottom:10px;">
+          <div>
+            <div class="card-title">Kịch bản tài chính thực tế (Chọn nhanh 1 chạm)</div>
+            <div class="card-sub" id="sim-customer-banner">Đang mô phỏng dựa trên hồ sơ hiện hành...</div>
+          </div>
+        </div>
+
+        <div class="scenario-bar">
+          <button type="button" class="sc-chip" onclick="applySimScenario('half_debt')">💳 Tất toán 50% dư nợ</button>
+          <button type="button" class="sc-chip" onclick="applySimScenario('zero_delay')">✅ Trả đúng hạn (0 ngày trễ)</button>
+          <button type="button" class="sc-chip" onclick="applySimScenario('low_rate')">📉 Tái cơ cấu lãi suất về 8%</button>
+          <button type="button" class="sc-chip" onclick="applySimScenario('good_mix')">🌟 Nâng cơ cấu tốt &amp; trả vượt tối thiểu</button>
+          <button type="button" class="sc-chip warn" onclick="applySimScenario('late_30')">⚠️ Giả lập trễ hạn 30 ngày</button>
+          <button type="button" class="sc-chip" onclick="applySimScenario('reset')">🔄 Đặt lại gốc</button>
+        </div>
+
+        <div class="sim-layout">
+          <div>
+            <div class="slider-item">
+              <div class="slider-top"><span>1. Mục tiêu Dư nợ hiện tại</span><span id="sim-debt-lbl" class="tnum">--</span></div>
+              <input type="range" id="sim-debt" min="0" max="5000" step="50" value="780" oninput="onSimSlide()" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>2. Mục tiêu Số ngày trễ hạn</span><span id="sim-delay-lbl" class="tnum">--</span></div>
+              <input type="range" id="sim-delay" min="0" max="60" step="1" value="6" oninput="onSimSlide()" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><span>3. Mục tiêu Lãi suất vay bình quân</span><span id="sim-ir-lbl" class="tnum">--</span></div>
+              <input type="range" id="sim-ir" min="1" max="34" step="1" value="9" oninput="onSimSlide()" />
+            </div>
+            <div class="f-grid" style="margin-top:6px;">
+              <div class="f-group">
+                <label>Cơ cấu tín dụng mục tiêu</label>
+                <select id="sim-mix" onchange="onSimSlide()">
+                  <option value="Good">Tốt (Good)</option>
+                  <option value="Standard">Tiêu chuẩn (Standard)</option>
+                  <option value="Bad">Kém (Bad)</option>
+                </select>
+              </div>
+              <div class="f-group">
+                <label>Thói quen trả mức tối thiểu</label>
+                <select id="sim-minpay" onchange="onSimSlide()">
+                  <option value="No">Trả vượt mức tối thiểu (No)</option>
+                  <option value="Yes">Chỉ trả mức tối thiểu (Yes)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sim-compare-grid">
+              <div class="sim-ring-box">
+                <small>Hồ sơ hiện tại</small>
+                <div class="sim-big-score tnum" id="sim-cur-score">--</div>
+                <div id="sim-cur-tier" style="margin-top:8px;"></div>
+                <div id="sim-cur-limit" style="font-size:0.76rem; color:var(--muted); margin-top:6px;"></div>
+              </div>
+              <div class="sim-arrow">→</div>
+              <div class="sim-ring-box highlight">
+                <small>Dự kiến sau thay đổi</small>
+                <div class="sim-big-score tnum" id="sim-new-score" style="color:var(--brand);">--</div>
+                <div id="sim-new-tier" style="margin-top:8px;"></div>
+                <div id="sim-new-limit" style="font-size:0.76rem; color:var(--muted); margin-top:6px;"></div>
+              </div>
+            </div>
+
+            <div class="sim-delta-banner" id="sim-delta-msg">
+              Chọn 1 kịch bản phía trên hoặc kéo thanh trượt bên trái để mô phỏng trực tiếp.
+            </div>
+
+            <div id="sim-prob-compare" style="margin-top:12px;"></div>
+
+            <p class="disclaimer-note">
+              * Công cụ mô phỏng mang tính ước lượng giáo dục dựa trên dự báo xác suất của XGBoost I 1.1 trên dữ liệu đơn kỳ; thay đổi thực tế trên điểm tín dụng ngân hàng còn phụ thuộc lịch sử trả nợ tích lũy nhiều tháng.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 4: ENTERPRISE BRANCH & RISK BATCH PORTAL                     -->
+    <!-- ================================================================= -->
+    <section id="view-batch" class="view-panel">
+      <div class="context-bar">
+        <div class="ctx-greeting">
+          <h1>Cổng Thẩm định Danh mục theo Lô (Chi nhánh &amp; Bộ phận Risk)</h1>
+          <p>Tải tệp CSV khách hàng (tự động lọc sạch dữ liệu bẩn thiếu trường, ký tự <code>_</code>, chuỗi rác, ngoại lai) để phân luồng Xanh / Vàng / Đỏ tức thì.</p>
+        </div>
+        <div class="ctx-controls">
+          <a href="/docs" target="_blank" class="btn btn-outline btn-sm">Tài liệu REST API (/docs) ↗</a>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchView('overview')">← Quay lại Tổng quan</button>
+        </div>
+      </div>
+
+      <div class="bento-card">
+        <div id="batch-error-banner" class="alert-banner" role="alert"></div>
+
+        <div class="upload-zone">
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <input type="file" id="portal-batch-file" accept=".csv" />
+              <button type="button" class="btn btn-navy btn-sm" onclick="uploadPortalBatch()">Thẩm định tệp CSV</button>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.8rem; font-weight:600; color:var(--ink-2); cursor:pointer;">
+              <input type="checkbox" id="batch-cost-aware" />
+              Áp dụng chế độ <strong>Cost-Aware Bayes</strong> cho toàn bộ lô (tăng Recall phát hiện rủi ro nợ xấu)
+            </label>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-emerald btn-sm" onclick="runPortalSampleBatch()">⚡ Chạy thử 50 hồ sơ bẩn thực tế</button>
+            <a href="/api/sample-batch" download class="btn btn-outline btn-sm">Tải CSV mẫu</a>
+            <a href="/api/download-last-batch" id="portal-batch-dl" class="btn btn-primary btn-sm" style="display:none;">⬇ Tải kết quả CSV</a>
+          </div>
+        </div>
+
+        <div id="portal-batch-result" style="display:none; margin-top:18px;">
+          <div class="kpi-grid-5" id="portal-batch-kpis"></div>
+          <div class="table-wrap" style="max-height:420px;">
+            <table id="portal-batch-table">
+              <thead>
+                <tr>
+                  <th>Mã HS</th>
+                  <th>Mã KH</th>
+                  <th>Tháng</th>
+                  <th>Nghề nghiệp (đã sạch)</th>
+                  <th>Dư nợ sạch</th>
+                  <th>Lãi suất</th>
+                  <th>Phân hạng AI</th>
+                  <th>P(Tốt)</th>
+                  <th>P(Rủi ro)</th>
+                  <th>Luồng phê duyệt</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>HUSTBank Digital Credit</strong> · Đề tài Mã 1 (Credit Score Classification · Nhóm 02 người · MI4064) · Mô hình lõi: Champion XGBoost I 1.1 (ROC-AUC 0,8644)
+    </div>
+    <div class="footer-links">
+      <a href="/lab">📊 Cổng So sánh 15 Mô hình (/lab)</a>
+      <a href="/docs" target="_blank">⚙️ Swagger REST API (/docs)</a>
+    </div>
+  </footer>
+
+  <script src="/static/portal.js"></script>
+</body>
+</html>

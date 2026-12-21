@@ -1,0 +1,13 @@
+# Slim CPU-only runtime dependencies for 24/7 Cloud Deployment (Render Free Tier 512MB RAM)
+# xgboost-cpu avoids heavy nvidia-nccl-cu13 CUDA binaries while providing identical `xgboost` module
+# Exact sklearn & xgboost pins guarantee 100% pickle compatibility with champion_bundle.joblib
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+xgboost-cpu==3.4.1
+shap==0.54.1
+joblib==1.6.0
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+pydantic==2.14.4

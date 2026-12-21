@@ -1,0 +1,15 @@
+archive/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.venv/
+venv/
+*.pptx
+*.ppt
+*.pdf
+*.xlsx
+outputs/test_predictions.csv
+outputs/models/holdout_eval_data.csv
+outputs/models/holdout_probas.npz
+outputs/tables/

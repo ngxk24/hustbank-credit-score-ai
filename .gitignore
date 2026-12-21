@@ -1,0 +1,15 @@
+# Exclude raw datasets, course slides & large local-only artifacts from cloud git repo
+archive/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.pptx
+*.ppt
+*.pdf
+*.xlsx
+outputs/test_predictions.csv
+outputs/models/holdout_eval_data.csv
+outputs/models/holdout_probas.npz
+outputs/tables/

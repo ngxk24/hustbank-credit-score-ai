@@ -1,0 +1,11 @@
+# Render.com 1-Click Cloud Deployment Blueprint (Free Tier compatible, 24/7 with health ping)
+services:
+  - type: web
+    name: hustbank-credit-score-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "10000"

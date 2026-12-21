@@ -1,0 +1,16 @@
+Occupation,BLS_SOC_Code,BLS_Reference_Title,BLS_Median_Annual_Wage_USD,Income_Stability_Score,Source
+Accountant,13-2011,Accountants and Auditors,79880,4,BLS OEWS May 2023
+Architect,17-1011,Architects Except Landscape and Naval,93310,4,BLS OEWS May 2023
+Developer,15-1252,Software Developers,132270,4,BLS OEWS May 2023
+Doctor,29-1215,Family Medicine Physicians,224640,5,BLS OEWS May 2023
+Engineer,17-2141,Mechanical Engineers (Benchmark),99510,4,BLS OEWS May 2023
+Entrepreneur,11-1011,Chief Executives (Benchmark),206680,2,BLS OEWS May 2023
+Journalist,27-3023,News Analysts Reporters and Journalists,57500,3,BLS OEWS May 2023
+Lawyer,23-1011,Lawyers,145760,4,BLS OEWS May 2023
+Manager,11-1021,General and Operations Managers,101280,4,BLS OEWS May 2023
+Mechanic,49-3023,Automotive Service Technicians and Mechanics,47770,3,BLS OEWS May 2023
+Media_Manager,11-2011,Advertising and Promotions Managers,131870,3,BLS OEWS May 2023
+Musician,27-2042,Musicians and Singers (Annualized Mean Ref),65000,2,BLS OEWS May 2023
+Scientist,19-0000,Life Physical and Social Science Occupations,87870,4,BLS OEWS May 2023
+Teacher,25-2031,Secondary School Teachers,65220,5,BLS OEWS May 2023
+Writer,27-3043,Writers and Authors,73690,2,BLS OEWS May 2023
