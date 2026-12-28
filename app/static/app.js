@@ -169,9 +169,10 @@ function renderSingleResult(d) {
 
   const adviceHtml = d.recommendations.map((r) => `<li>${r}</li>`).join("");
 
+  const stdLbl = d.standard_label || d.predicted_label;
   document.getElementById("single-result-body").innerHTML = `
-    <div class="result-banner ${d.predicted_label}">
-      <div class="result-score">CREDIT SCORE: ${d.predicted_label.toUpperCase()}</div>
+    <div class="result-card ${d.predicted_label}">
+      <div class="result-score">QUYẾT ĐỊNH: ${d.predicted_label.toUpperCase()} · NHÃN CHUẨN (ARGMAX): ${stdLbl.toUpperCase()}</div>
       <div class="result-flow">${d.flow_title}</div>
       <div class="result-meta">Chế độ: <strong>${d.decision_mode}</strong> | Thời gian suy luận và TreeSHAP: <strong>${d.latency_ms} ms</strong></div>
     </div>

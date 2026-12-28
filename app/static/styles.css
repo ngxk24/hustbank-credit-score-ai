@@ -468,15 +468,15 @@ button { cursor: pointer; }
 .gt-bar.match { background: var(--good-bg); border: 1px solid var(--good-line); color: var(--good); }
 .gt-bar.miss { background: var(--poor-bg); border: 1px solid var(--poor-line); color: var(--poor); }
 
-.result-banner {
+.result-card {
   border-radius: 10px;
   padding: 16px 18px;
   margin-bottom: 16px;
   border: 1px solid var(--line);
 }
-.result-banner.Good { background: var(--good-bg); border-color: var(--good-line); }
-.result-banner.Standard { background: var(--std-bg); border-color: var(--std-line); }
-.result-banner.Poor { background: var(--poor-bg); border-color: var(--poor-line); }
+.result-card.Good { background: var(--good-bg); border-color: var(--good-line); }
+.result-card.Standard { background: var(--std-bg); border-color: var(--std-line); }
+.result-card.Poor { background: var(--poor-bg); border-color: var(--poor-line); }
 
 .result-score { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 600; color: var(--ink); }
 .result-flow { font-size: 0.9rem; font-weight: 600; margin-top: 4px; color: var(--ink-2); }

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.1" />
 </head>
 <body>
 
@@ -282,7 +282,7 @@
         <div class="card" style="margin-top:18px;">
           <div class="card-title"><span>Chứng minh chống rò rỉ dữ liệu: Group Split vs Random Split</span></div>
           <p class="subtitle">
-            Random Split làm độ chính xác tăng ảo lên ~81% do trùng lặp cùng mã khách hàng giữa tập huấn luyện và tập kiểm thử. Nhóm chuẩn hóa toàn bộ đánh giá bằng Group Split theo Customer_ID (0 khách hàng trùng lặp).
+            Random Split làm độ chính xác tăng ảo lên 74,39% (+3,81 điểm % so với Group Split 70,58%) do 10.399 khách hàng bị trùng lặp giữa tập huấn luyện và tập kiểm thử. Toàn bộ 15 mô hình đều được đánh giá chuẩn bằng Group Split theo Customer_ID (0 khách hàng trùng lặp).
           </p>
           <div class="table-wrap">
             <table id="split-table">
@@ -351,12 +351,12 @@ docker build -t hustbank-credit-ai . &amp;&amp; docker run -p 8000:8000 hustbank
     </main>
 
     <footer class="workspace-footer">
-      <span>HUSTBank Credit Score Intelligence — MI4064 Khoa học dữ liệu ứng dụng (Nhóm 01)</span>
+      <span>HUSTBank Credit Score Intelligence — MI4064 Khoa học dữ liệu ứng dụng · Nhóm 10 · Phan Nữ Lê Vy</span>
       <span>Champion: XGBoost I 1.1 | Holdout 20.000 hồ sơ | 0% rò rỉ dữ liệu</span>
     </footer>
   </div>
 </div>
 
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=2.1"></script>
 </body>
 </html>

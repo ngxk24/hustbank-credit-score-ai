@@ -99,11 +99,23 @@ def main() -> None:
                 f"| probs={res['probabilities']} | flow={res['flow_code']} | {res['latency_ms']}ms"
             )
 
-        payload_ca = dict(meta["presets"]["Standard"])
+        payload_ca = dict(meta["presets"]["Borderline"])
+        payload_ca["cost_aware_mode"] = False
+        code, res_b0 = http_post_json("/api/predict", payload_ca)
+        assert code == 200 and res_b0["standard_label"] == "Standard" and res_b0["flow_code"] == "YELLOW"
         payload_ca["cost_aware_mode"] = True
-        code, res_ca = http_post_json("/api/predict", payload_ca)
-        assert code == 200 and res_ca["decision_mode"] == "Cost-Aware Bayes"
-        print(f"[PASS] POST /api/predict (Cost-Aware) -> pred={res_ca['predicted_label']} | {res_ca['latency_ms']}ms")
+        code, res_b1 = http_post_json("/api/predict", payload_ca)
+        assert code == 200 and res_b1["decision_mode"] == "Cost-Aware Bayes"
+        assert res_b1["standard_label"] == "Standard"  # Invariant Argmax label!
+        assert res_b1["predicted_label"] == "Poor" and res_b1["flow_code"] == "RED"
+        assert res_b1["shap_top_factors"] == res_b0["shap_top_factors"]  # Invariant TreeSHAP!
+        print(
+            f"[PASS] POST /api/predict (Borderline Cost-Aware) -> std={res_b1['standard_label']} (invariant) "
+            f"| flow {res_b0['flow_code']}->{res_b1['flow_code']} | SHAP invariant=True | {res_b1['latency_ms']}ms"
+        )
+        assert b"alert-banner" not in html and b"sim-delta-banner" not in html and b"adv-banner" not in html
+        assert b"portal.css?v=2.1" in html and b"portal.js?v=2.1" in html
+        print("[PASS] AdBlock safety & cache-busting ?v=2.1 verified on /")
 
         # Test batch dirty-data auto-cleaning & scoring (Standard + Cost-Aware)
         code, batch_res = http_post_json("/api/predict-sample-batch")

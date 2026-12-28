@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/portal.css" />
+  <link rel="stylesheet" href="/static/portal.css?v=2.1" />
 </head>
 <body>
 
@@ -80,9 +80,16 @@
           <button type="button" class="curr-btn" data-curr="VND" onclick="setCurrency('VND')">VND</button>
         </div>
       </div>
+      <div class="currency-box">
+        <span class="currency-label">Giao diện</span>
+        <div class="curr-seg" role="group" aria-label="Chế độ giao diện Sáng hoặc Tối">
+          <button type="button" class="theme-btn active" data-theme-val="light" onclick="setTheme('light')">Sáng</button>
+          <button type="button" class="theme-btn" data-theme-val="dark" onclick="setTheme('dark')">Tối</button>
+        </div>
+      </div>
       <div class="system-status">
         <span class="status-dot" aria-hidden="true"></span>
-        <span>Hệ thống thẩm định sẵn sàng</span>
+        <span>XGBoost I 1.1 · 70,66%</span>
       </div>
     </div>
   </aside>
@@ -119,8 +126,13 @@
       <section id="view-overview" class="view active">
         <div class="page-head">
           <div class="page-title-block">
-            <h1 id="ctx-name">Nguyễn Minh Anh</h1>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <h1 id="ctx-name">Nguyễn Minh Anh</h1>
+              <span class="meta-pill" id="ctx-name-badge">Tên hiển thị minh họa</span>
+              <span class="tier-badge Good" id="ctx-std-badge">Nhãn chuẩn (Argmax): Good</span>
+            </div>
             <p id="ctx-meta">Đang tải thông tin hồ sơ tín dụng...</p>
+            <p class="scope-inline-note">Dữ liệu huấn luyện từ tập Kaggle Credit Score (100.000 hồ sơ) kết hợp BLS &amp; FRED — tên khách hàng Việt hóa để minh họa demo, không phải điểm CIC Việt Nam.</p>
           </div>
           <div class="head-actions">
             <button type="button" class="btn btn-secondary" onclick="window.print()">
@@ -136,9 +148,12 @@
 
         <div class="profile-toolbar no-print">
           <div class="profile-switcher" role="group" aria-label="Chọn nhanh hồ sơ mẫu">
-            <span class="profile-label">Hồ sơ nhanh:</span>
+            <span class="profile-label">Hồ sơ mẫu:</span>
             <button type="button" class="preset-btn active" data-preset="Good" onclick="loadQuickPreset('Good')">
               <span class="preset-dot good" aria-hidden="true"></span>Khách hàng ưu tiên
+            </button>
+            <button type="button" class="preset-btn" data-preset="Borderline" onclick="loadQuickPreset('Borderline')">
+              <span class="preset-dot std" aria-hidden="true"></span>Ranh giới rủi ro (Bayes)
             </button>
             <button type="button" class="preset-btn" data-preset="Standard" onclick="loadQuickPreset('Standard')">
               <span class="preset-dot std" aria-hidden="true"></span>Hồ sơ tiêu chuẩn
@@ -217,30 +232,31 @@
             </div>
 
             <div>
-              <div class="shield-control no-print">
+              <div class="shield-control no-print" id="underwriting-control">
                 <div class="shield-copy">
-                  <strong>Chế độ bảo vệ nợ xấu (Cost-Aware)</strong>
-                  <span>Ưu tiên chặn hồ sơ rủi ro cao, giảm 46% tổn thất kỳ vọng</span>
+                  <strong>Chế độ bảo vệ nợ xấu (Cost-Aware Bayes)</strong>
+                  <span>Chỉ đổi luồng thẩm định theo ma trận phạt (Poor→Good phạt 5×); giữ nguyên xác suất, nhãn chuẩn Argmax &amp; SHAP</span>
                 </div>
-                <label class="toggle" title="Bật hoặc tắt chế độ bảo vệ rủi ro Cost-Aware">
+                <label class="toggle" title="Bật hoặc tắt chế độ bảo vệ rủi ro Cost-Aware Bayes">
                   <input type="checkbox" id="ov-cost-aware" onchange="toggleCostAware()" />
                   <span class="toggle-track"></span>
                 </label>
               </div>
               <p class="score-footnote">
-                Thang điểm 300–850 hiển thị trực quan từ xác suất 3 lớp (Good, Standard, Poor) của hệ thống phân lớp tín dụng HUSTBank.
+                Thang 300–850 là điểm hiển thị minh họa quy đổi từ xác suất 3 lớp (Good, Standard, Poor) của XGBoost I 1.1. Nhãn chuẩn (Argmax) cố định khi bật/tắt Cost-Aware.
               </p>
             </div>
           </div>
 
           <!-- RIGHT STAGE: CARD OFFER + LIVE TREESHAP DRIVERS -->
           <div class="ledger-right-pane">
-            <div class="ledger-offer-block">
+            <div class="ledger-offer-block" id="decision-panel">
               <div class="pane-head">
                 <div>
-                  <h2 class="pane-title">Đề xuất sản phẩm tín dụng</h2>
-                  <p class="pane-subtitle">Phân luồng hạn mức và lãi suất tự động theo hạng hồ sơ</p>
+                  <h2 class="pane-title">Quyết định thẩm định &amp; Đề xuất sản phẩm</h2>
+                  <p class="pane-subtitle">Tách riêng khỏi nhãn chuẩn Argmax — áp dụng quy tắc phân luồng &amp; ma trận chi phí ngân hàng</p>
                 </div>
+                <span class="meta-pill tabular" id="ov-exp-cost">Chi phí kỳ vọng: --</span>
               </div>
 
               <div class="offer-grid">
@@ -271,7 +287,7 @@
                   <div class="offer-name" id="ov-flow-title">Đang tính phương án phê duyệt...</div>
                   <div class="offer-terms tabular">
                     <div class="term-cell">
-                      <span>Hạn mức đề xuất</span>
+                      <span>Hạn mức đề xuất (minh họa)</span>
                       <strong id="ov-limit">--</strong>
                     </div>
                     <div class="term-cell">
@@ -286,8 +302,8 @@
             <div class="ledger-drivers-block">
               <div class="pane-head">
                 <div>
-                  <h2 class="pane-title">Yếu tố tác động trực tiếp đến điểm số</h2>
-                  <p class="pane-subtitle">Phân tách đóng góp theo hồ sơ hiện tại (TreeSHAP)</p>
+                  <h2 class="pane-title">Các yếu tố đóng góp vào dự đoán</h2>
+                  <p class="pane-subtitle" id="shap-sub-label">Đóng góp cục bộ TreeSHAP trên thang log-odds cho nhãn chuẩn (không phải điểm số trực tiếp, không hàm ý nhân quả)</p>
                 </div>
               </div>
 
@@ -518,7 +534,7 @@
               </button>
             </div>
 
-            <div class="alert-banner" id="assess-error-banner" role="alert"></div>
+            <div class="alert-strip" id="assess-error-box" role="alert"></div>
 
             <form id="portal-form" novalidate>
               <!-- STEP 1 -->
@@ -732,8 +748,8 @@
       <section id="view-simulator" class="view">
         <div class="page-head">
           <div class="page-title-block">
-            <h1>Mô phỏng thay đổi điểm tín dụng</h1>
-            <p>Thử nghiệm các kế hoạch trả nợ hoặc thay đổi lãi suất trước khi thực hiện ngoài thực tế.</p>
+            <h1>Thử thay đổi hồ sơ (What-If)</h1>
+            <p>Kiểm tra độ nhạy dự đoán của mô hình khi thay đổi dư nợ, lãi suất hoặc lịch sử trả chậm (chỉ phản ánh tương quan học từ dữ liệu mẫu — không khẳng định nhân quả).</p>
           </div>
           <div class="head-actions">
             <button type="button" class="btn btn-secondary" onclick="resetSimulator()">Khôi phục hồ sơ gốc</button>
@@ -793,13 +809,15 @@
                 </div>
               </div>
 
-              <div class="sim-delta" id="sim-delta-banner" aria-live="polite">
-                Kéo thanh trượt hoặc chọn một kịch bản mẫu để xem điểm tín dụng thay đổi.
+              <div class="sim-delta" id="sim-delta-box" aria-live="polite">
+                Kéo thanh trượt hoặc chọn một kịch bản mẫu để xem xác suất &amp; điểm minh họa thay đổi.
               </div>
 
               <div class="sum-grid tabular" style="margin-top:14px;">
                 <div class="sum-cell"><span>Xác suất Tốt dự kiến</span><strong id="sim-p-good">--%</strong></div>
                 <div class="sum-cell"><span>Xác suất Rủi ro dự kiến</span><strong id="sim-p-poor">--%</strong></div>
+                <div class="sum-cell"><span>Luồng duyệt dự kiến</span><strong id="sim-flow">--</strong></div>
+                <div class="sum-cell"><span>Chế độ đang bật</span><strong id="sim-mode-val">Tiêu chuẩn (Argmax)</strong></div>
               </div>
 
               <div style="margin-top:16px; display:flex; justify-content:flex-end;">
@@ -828,14 +846,14 @@
         </div>
 
         <div class="panel">
-          <div class="alert-banner" id="p-batch-error" role="alert"></div>
+          <div class="alert-strip" id="p-batch-error" role="alert"></div>
 
           <div class="upload-bar">
             <input type="file" id="p-batch-file" accept=".csv" aria-label="Chọn tệp CSV hồ sơ khách hàng" />
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
               <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.82rem; font-weight:600; color:var(--ink); cursor:pointer;">
                 <input type="checkbox" id="p-batch-cost-aware" style="width:16px; height:16px; accent-color:var(--emerald);" />
-                <span>Chế độ bảo vệ nợ xấu</span>
+                <span>Chế độ bảo vệ nợ xấu (Cost-Aware)</span>
               </label>
               <button type="button" class="btn btn-dark" onclick="uploadPortalBatch()">Tải lên &amp; Chấm điểm</button>
               <button type="button" class="btn btn-primary" onclick="runPortalSampleBatch()">Chạy thử 50 hồ sơ mẫu</button>
@@ -853,7 +871,7 @@
                     <th>Nghề nghiệp</th>
                     <th>Dư nợ</th>
                     <th>Lãi suất</th>
-                    <th>Hạng dự báo</th>
+                    <th>Nhãn chuẩn (Argmax)</th>
                     <th>XS Rủi ro</th>
                     <th>XS Tốt</th>
                     <th>Luồng phê duyệt</th>
@@ -869,7 +887,7 @@
     </main>
 
     <footer class="workspace-footer">
-      <span>HUSTBank Digital Credit — Đồ án Khoa học dữ liệu ứng dụng (MI4064), Nhóm 01</span>
+      <span>HUSTBank Digital Credit — BTL Khoa học dữ liệu ứng dụng (MI4064) · Nhóm 10 · Phan Nữ Lê Vy</span>
       <div class="footer-links">
         <a href="/lab">So sánh 15 Mô hình</a>
         <a href="/docs" target="_blank" rel="noopener">Tài liệu API</a>
@@ -878,6 +896,6 @@
   </div>
 </div>
 
-<script src="/static/portal.js"></script>
+<script src="/static/portal.js?v=2.1"></script>
 </body>
 </html>

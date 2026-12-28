@@ -1,13 +1,13 @@
 """
 Packaged Production FastAPI Application & Interactive Model Testing Interface
-HUSTBank Credit Score Intelligence — Group 1 (Nhóm 02 người, MI4064).
+HUSTBank Credit Score Intelligence — Nhóm 10 · Phan Nữ Lê Vy (Đề tài 01, MI4064).
 
-Covers Checklist Items 22–25 (Đóng gói mô hình & Ứng dụng thực tế):
-- Single-customer scoring + live TreeSHAP explanation + Cost-Aware Bayes toggle
-- Real unseen Holdout Test sampler (shows Ground Truth vs Model Prediction!)
+Features:
+- Single-customer scoring + live TreeSHAP explanation (invariant to Cost-Aware toggle)
+- Strictly decoupled Standard Argmax classification label vs Cost-Aware Bayes underwriting flow
+- Real unseen Holdout Test sampler (shows Ground Truth vs Model Prediction)
 - Batch CSV scoring with live Dirty-Data Auto-Cleaning telemetry & CSV export
-- 15-Model Benchmark, Anti-Leakage Split Comparison, 14-Chart Gallery & SLA Verification
-- OpenAPI interactive Swagger testing interface at /docs
+- 15-Model Benchmark, Anti-Leakage Split Comparison & OpenAPI Swagger UI at /docs
 """
 
 from __future__ import annotations
@@ -41,8 +41,8 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(
     title="HUSTBank Credit Score Intelligence — Packaged Model & Test UI",
-    description="Hệ thống phân loại điểm tín dụng đa lớp, giải thích TreeSHAP và phân luồng phê duyệt (Mã 1 · Nhóm 2 người · MI4064)",
-    version="2.0.0",
+    description="Hệ thống phân loại điểm tín dụng đa lớp, giải thích TreeSHAP và phân luồng phê duyệt (Đề tài 01 · Nhóm 10 · Phan Nữ Lê Vy · MI4064)",
+    version="2.1.0",
 )
 
 app.add_middleware(
@@ -343,11 +343,17 @@ def predict_single(payload: CustomerInput) -> JSONResponse:
     X = prep.transform(clean_df[feat_cols])
     proba = model.predict_proba(X)[0]
 
+    standard_idx = int(np.argmax(proba))
+    standard_label = INV_TARGET_MAP[standard_idx]
+
+    exp_costs = proba @ bundle["cost_matrix"]
+    cost_aware_idx = int(np.argmin(exp_costs))
+    cost_aware_label = INV_TARGET_MAP[cost_aware_idx]
+
     if payload.cost_aware_mode:
-        exp_costs = proba @ bundle["cost_matrix"]
-        pred_idx = int(np.argmin(exp_costs))
+        pred_idx = cost_aware_idx
     else:
-        pred_idx = int(np.argmax(proba))
+        pred_idx = standard_idx
 
     pred_label = INV_TARGET_MAP[pred_idx]
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -358,13 +364,14 @@ def predict_single(payload: CustomerInput) -> JSONResponse:
         "Good": round(float(proba[2]), 4),
     }
 
-    # Live exact TreeSHAP values for predicted class
+    # Live exact TreeSHAP values for the INVARIANT Standard Argmax class
+    # so toggling Cost-Aware Bayes never mutates the underlying model explanation
     sv = explainer.shap_values(X)
     if isinstance(sv, list):
-        sv_cls = np.asarray(sv[pred_idx])[0]
+        sv_cls = np.asarray(sv[standard_idx])[0]
     else:
         sv_arr = np.asarray(sv)
-        sv_cls = sv_arr[0, :, pred_idx]
+        sv_cls = sv_arr[0, :, standard_idx]
 
     top_idx = np.argsort(np.abs(sv_cls))[::-1][:8]
     shap_factors = []
@@ -387,11 +394,28 @@ def predict_single(payload: CustomerInput) -> JSONResponse:
     }
 
     decision = determine_flow_and_advice(pred_label, probs_dict, row0)
+    expected_costs_dict = {
+        "Poor": round(float(exp_costs[0]), 3),
+        "Standard": round(float(exp_costs[1]), 3),
+        "Good": round(float(exp_costs[2]), 3),
+    }
 
     return JSONResponse({
+        "standard_label": standard_label,
         "predicted_label": pred_label,
+        "cost_aware_label": cost_aware_label,
         "probabilities": probs_dict,
         "decision_mode": "Cost-Aware Bayes" if payload.cost_aware_mode else "Standard Argmax",
+        "shap_explained_class": standard_label,
+        "underwriting_decision": {
+            "mode": "cost_aware" if payload.cost_aware_mode else "standard",
+            "decision_label": pred_label,
+            "expected_costs": expected_costs_dict,
+            "min_expected_cost": round(float(exp_costs[pred_idx]), 3),
+            "flow_code": decision["flow_code"],
+            "flow_title": decision["flow_title"],
+            "flow_action": decision["flow_action"],
+        },
         "latency_ms": latency_ms,
         "financial_ratios": ratios,
         "shap_top_factors": shap_factors,
@@ -458,13 +482,15 @@ def _score_batch_df(raw_df: pd.DataFrame, cost_aware_mode: bool = False) -> Dict
     )
     X = prep.transform(clean_df[feat_cols])
     proba = model.predict_proba(X)
+    std_preds = np.argmax(proba, axis=1)
     if cost_aware_mode:
         exp_costs = proba @ bundle["cost_matrix"]
         preds = np.argmin(exp_costs, axis=1)
     else:
-        preds = np.argmax(proba, axis=1)
+        preds = std_preds
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
+    std_labels = [INV_TARGET_MAP[int(p)] for p in std_preds]
     labels = [INV_TARGET_MAP[int(p)] for p in preds]
     flows = []
     for lbl, p_row in zip(labels, proba):
@@ -482,6 +508,7 @@ def _score_batch_df(raw_df: pd.DataFrame, cost_aware_mode: bool = False) -> Dict
         "Occupation_Cleaned": clean_df["Occupation"].fillna("Unknown").astype(str),
         "Outstanding_Debt_Cleaned": clean_df["Outstanding_Debt"].round(2),
         "Interest_Rate_Cleaned": clean_df["Interest_Rate"].round(1),
+        "Standard_Label": std_labels,
         "Predicted_Credit_Score": labels,
         "Prob_Poor": np.round(proba[:, 0], 4),
         "Prob_Standard": np.round(proba[:, 1], 4),
@@ -497,6 +524,7 @@ def _score_batch_df(raw_df: pd.DataFrame, cost_aware_mode: bool = False) -> Dict
         "ms_per_row": round(elapsed_ms / max(1, len(out_df)), 3),
         "decision_mode": "Cost-Aware Bayes" if cost_aware_mode else "Standard Argmax",
         "dirty_audit": dirty_audit,
+        "standard_label_counts": {k: int((out_df["Standard_Label"] == k).sum()) for k in ["Poor", "Standard", "Good"]},
         "label_counts": {k: int((out_df["Predicted_Credit_Score"] == k).sum()) for k in ["Poor", "Standard", "Good"]},
         "flow_counts": {k: int((out_df["Underwriting_Flow"] == k).sum()) for k in ["Luồng Đỏ", "Luồng Vàng", "Luồng Xanh"]},
         "preview": out_df.head(50).fillna("").to_dict(orient="records"),

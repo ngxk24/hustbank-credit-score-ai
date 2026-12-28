@@ -78,6 +78,15 @@ function setCurrency(curr) {
   }
 }
 
+function setTheme(themeName) {
+  const t = themeName === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+  localStorage.setItem("hustbank_theme_v1", t);
+  document.querySelectorAll(".theme-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.themeVal === t);
+  });
+}
+
 /* ==========================================================================
    NAVIGATION & ACCESSIBLE DISCLOSURES
    ========================================================================== */
@@ -124,14 +133,12 @@ async function toggleCostAware() {
 /* ==========================================================================
    FICO-SCALE SCORE MAPPING & BANKING OFFER TERMS
    ========================================================================== */
-function computeScore300To850(probs, predictedLabel, costAwareMode) {
+function computeScore300To850(probs) {
   const pGood = probs.Good || 0;
   const pStd = probs.Standard || 0;
   const pPoor = probs.Poor || 0;
-  let score = Math.round(300 + (pGood * 1.0 + pStd * 0.56 + pPoor * 0.14) * 550);
-  if (costAwareMode && predictedLabel === "Poor") {
-    score = Math.min(score, 575);
-  }
+  // Strictly monotonic projection of the 3 posterior probabilities (invariant to Cost-Aware toggle)
+  const score = Math.round(300 + (pGood * 1.0 + pStd * 0.56 + pPoor * 0.14) * 550);
   return Math.max(300, Math.min(850, score));
 }
 
@@ -177,6 +184,7 @@ function computeOfferTerms(profile, result) {
    INITIALIZATION & FORM SYNC
    ========================================================================== */
 async function initPortal() {
+  setTheme(localStorage.getItem("hustbank_theme_v1") || "light");
   initLoanChips();
   renderHistoryTable();
 
@@ -273,15 +281,19 @@ async function loadQuickPreset(clsName, recordHistory = true) {
   if (!PORTAL_META || !PORTAL_META.presets || !PORTAL_META.presets[clsName]) return;
   const names = {
     Good: "Nguyễn Minh Anh",
+    Borderline: "Phạm Thảo Vy",
     Standard: "Trần Quốc Bảo",
     Poor: "Lê Hoàng Nam"
   };
   const notes = {
     Good: "Hồ sơ mẫu — Khách hàng ưu tiên",
+    Borderline: "Hồ sơ mẫu — Vùng ranh giới rủi ro (Bayes)",
     Standard: "Hồ sơ mẫu — Khách hàng tiêu chuẩn",
     Poor: "Hồ sơ mẫu — Cảnh báo rủi ro"
   };
   setActivePresetBtn(clsName);
+  const badge = document.getElementById("ctx-name-badge");
+  if (badge) badge.textContent = "Tên hiển thị minh họa";
   const profile = { ...PORTAL_META.presets[clsName] };
   populatePortalForm(profile, names[clsName]);
   await runScoreAndRender(profile, names[clsName], notes[clsName], recordHistory);
@@ -295,6 +307,8 @@ async function loadRandomCustomer() {
     const data = await res.json();
     const displayName = `Khách hàng ${data.customer_id}`;
     const note = `Tập kiểm thử Holdout | Nhãn gốc: ${data.actual_label}`;
+    const badge = document.getElementById("ctx-name-badge");
+    if (badge) badge.textContent = "Mã Holdout thực tế";
     populatePortalForm(data.profile, displayName);
     await runScoreAndRender(data.profile, displayName, note, true);
   } catch (err) {
@@ -306,15 +320,15 @@ async function loadRandomCustomer() {
    VALIDATION & ASSESSMENT SUBMISSION
    ========================================================================== */
 function showFormError(msg) {
-  const banner = document.getElementById("assess-error-banner");
-  banner.textContent = msg;
-  banner.className = "alert-banner error";
+  const box = document.getElementById("assess-error-box");
+  box.textContent = msg;
+  box.className = "alert-strip error";
 }
 
 function hideFormError() {
-  const banner = document.getElementById("assess-error-banner");
-  banner.textContent = "";
-  banner.className = "alert-banner";
+  const box = document.getElementById("assess-error-box");
+  box.textContent = "";
+  box.className = "alert-strip";
   document.querySelectorAll("#portal-form .input-invalid").forEach((el) => el.classList.remove("input-invalid"));
 }
 
@@ -400,12 +414,13 @@ async function runScoreAndRender(profile, customerName, sourceNote, recordHistor
     renderOverview(profile, result);
 
     if (recordHistory) {
-      const score = computeScore300To850(result.probabilities, result.predicted_label, costAware);
+      const score = computeScore300To850(result.probabilities);
+      const stdLbl = result.standard_label || result.predicted_label;
       HISTORY.unshift({
         time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
         name: customerName,
         score,
-        tier: result.predicted_label,
+        tier: stdLbl,
         flow: result.flow_title.split("—")[0].trim(),
         flow_code: result.flow_code,
         profile: { ...profile }
@@ -426,13 +441,18 @@ async function runScoreAndRender(profile, customerName, sourceNote, recordHistor
    RENDER OVERVIEW (DIAL, CARD OFFER, TREESHAP DRIVERS, 6 FACTORS, ACTIONS)
    ========================================================================== */
 function renderOverview(profile, result) {
-  const costAware = document.getElementById("ov-cost-aware").checked;
-  const score = computeScore300To850(result.probabilities, result.predicted_label, costAware);
+  const stdLabel = result.standard_label || result.predicted_label;
+  const score = computeScore300To850(result.probabilities);
   const meta = getScoreMeta(score);
 
   // Header context (plain Vietnamese, no middle-dot spam)
   const occVi = OCC_VI[profile.Occupation] || profile.Occupation;
   document.getElementById("ctx-name").textContent = CURRENT_CUSTOMER_NAME;
+  const stdBadge = document.getElementById("ctx-std-badge");
+  if (stdBadge) {
+    stdBadge.className = `tier-badge ${stdLabel}`;
+    stdBadge.textContent = `Nhãn chuẩn (Argmax): ${stdLabel}`;
+  }
   document.getElementById("ctx-meta").textContent =
     `${profile.Age} tuổi, ${occVi} — Thu nhập ${fmtMoney(profile.Annual_Income)}/năm (${CURRENT_SOURCE_NOTE})`;
   document.getElementById("ov-latency").textContent = `Phản hồi ${result.latency_ms} ms`;
@@ -459,15 +479,26 @@ function renderOverview(profile, result) {
 
   document.getElementById("ov-score-num").textContent = score;
   const bandEl = document.getElementById("ov-band-label");
-  bandEl.textContent = `${meta.label} (${result.predicted_label})`;
+  bandEl.textContent = `${meta.label} (${stdLabel})`;
   bandEl.setAttribute("fill", meta.color);
 
   const tierChip = document.getElementById("ov-tier-chip");
-  tierChip.className = `tier-badge ${result.predicted_label}`;
-  tierChip.textContent = `Xếp hạng: ${TIER_VI[result.predicted_label] || result.predicted_label}`;
+  tierChip.className = `tier-badge ${stdLabel}`;
+  tierChip.textContent = `Nhãn chuẩn (Argmax): ${TIER_VI[stdLabel] || stdLabel}`;
 
   document.getElementById("ov-mode-chip").textContent =
-    result.decision_mode === "Cost-Aware Bayes" ? "Chế độ bảo vệ nợ xấu" : "Chế độ tiêu chuẩn";
+    result.decision_mode === "Cost-Aware Bayes" ? "Đang bật Cost-Aware" : "Chế độ tiêu chuẩn";
+
+  const expCostEl = document.getElementById("ov-exp-cost");
+  if (expCostEl && result.underwriting_decision) {
+    const ec = result.underwriting_decision.min_expected_cost;
+    expCostEl.textContent = `Chi phí kỳ vọng: ${Number(ec).toFixed(3)} / HS`;
+  }
+
+  const shapSub = document.getElementById("shap-sub-label");
+  if (shapSub) {
+    shapSub.textContent = `Đóng góp cục bộ TreeSHAP (thang log-odds) cho nhãn chuẩn ${stdLabel} — không hàm ý nhân quả`;
+  }
 
   // 3-class probabilities
   const pG = (result.probabilities.Good * 100).toFixed(1);
@@ -516,7 +547,8 @@ function renderOverview(profile, result) {
 
 function renderShapSplit(result) {
   const factors = result.shap_top_factors || [];
-  const isPoorClass = result.predicted_label === "Poor";
+  const explainedClass = result.shap_explained_class || result.standard_label || result.predicted_label;
+  const isPoorClass = explainedClass === "Poor";
   const mapped = factors.map((f) => {
     const scoreImpact = isPoorClass ? -f.shap_value : f.shap_value;
     return { ...f, scoreImpact };
@@ -697,22 +729,27 @@ function syncSimulatorFromCurrent() {
   updateSimLabels();
 
   const costAware = document.getElementById("ov-cost-aware").checked;
-  const curScore = computeScore300To850(CURRENT_RESULT.probabilities, CURRENT_RESULT.predicted_label, costAware);
+  const curScore = computeScore300To850(CURRENT_RESULT.probabilities);
+  const curStd = CURRENT_RESULT.standard_label || CURRENT_RESULT.predicted_label;
   document.getElementById("sim-cur-score").textContent = curScore;
   const curTag = document.getElementById("sim-cur-tier");
-  curTag.textContent = CURRENT_RESULT.predicted_label;
-  curTag.className = `tag ${CURRENT_RESULT.predicted_label}`;
+  curTag.textContent = curStd;
+  curTag.className = `tag ${curStd}`;
 
   document.getElementById("sim-new-score").textContent = curScore;
   const newTag = document.getElementById("sim-new-tier");
-  newTag.textContent = CURRENT_RESULT.predicted_label;
-  newTag.className = `tag ${CURRENT_RESULT.predicted_label}`;
+  newTag.textContent = curStd;
+  newTag.className = `tag ${curStd}`;
   document.getElementById("sim-p-good").textContent = `${(CURRENT_RESULT.probabilities.Good * 100).toFixed(1)}%`;
   document.getElementById("sim-p-poor").textContent = `${(CURRENT_RESULT.probabilities.Poor * 100).toFixed(1)}%`;
+  const simFlow = document.getElementById("sim-flow");
+  if (simFlow) simFlow.textContent = (CURRENT_RESULT.flow_title || "").split("—")[0].trim();
+  const simMode = document.getElementById("sim-mode-val");
+  if (simMode) simMode.textContent = costAware ? "Cost-Aware Bayes" : "Tiêu chuẩn (Argmax)";
 
-  const banner = document.getElementById("sim-delta-banner");
-  banner.className = "sim-delta";
-  banner.textContent = "Kéo thanh trượt hoặc chọn một kịch bản mẫu để xem điểm tín dụng thay đổi.";
+  const box = document.getElementById("sim-delta-box");
+  box.className = "sim-delta";
+  box.textContent = "Kéo thanh trượt hoặc chọn một kịch bản mẫu để xem xác suất & điểm minh họa thay đổi.";
   LAST_SIM_PROFILE = { ...CURRENT_PROFILE };
 }
 
@@ -769,31 +806,41 @@ async function runSimulation() {
   LAST_SIM_PROFILE = simProfile;
 
   const costAware = document.getElementById("ov-cost-aware").checked;
-  const curScore = computeScore300To850(CURRENT_RESULT.probabilities, CURRENT_RESULT.predicted_label, costAware);
+  const curScore = computeScore300To850(CURRENT_RESULT.probabilities);
+  const curPoorPct = CURRENT_RESULT.probabilities.Poor * 100;
 
   try {
     const res = await callPredictAPI(simProfile, costAware);
-    const newScore = computeScore300To850(res.probabilities, res.predicted_label, costAware);
+    const newScore = computeScore300To850(res.probabilities);
+    const newStd = res.standard_label || res.predicted_label;
     const delta = newScore - curScore;
+    const newPoorPct = res.probabilities.Poor * 100;
+    const dPoor = newPoorPct - curPoorPct;
+    const flowShort = (res.flow_title || "").split("—")[0].trim();
 
     document.getElementById("sim-new-score").textContent = newScore;
     const newTag = document.getElementById("sim-new-tier");
-    newTag.textContent = res.predicted_label;
-    newTag.className = `tag ${res.predicted_label}`;
+    newTag.textContent = newStd;
+    newTag.className = `tag ${newStd}`;
 
     document.getElementById("sim-p-good").textContent = `${(res.probabilities.Good * 100).toFixed(1)}%`;
-    document.getElementById("sim-p-poor").textContent = `${(res.probabilities.Poor * 100).toFixed(1)}%`;
+    document.getElementById("sim-p-poor").textContent = `${newPoorPct.toFixed(1)}%`;
+    const simFlow = document.getElementById("sim-flow");
+    if (simFlow) simFlow.textContent = flowShort;
+    const simMode = document.getElementById("sim-mode-val");
+    if (simMode) simMode.textContent = costAware ? "Cost-Aware Bayes" : "Tiêu chuẩn (Argmax)";
 
-    const banner = document.getElementById("sim-delta-banner");
+    const box = document.getElementById("sim-delta-box");
+    const dPoorStr = `${dPoor >= 0 ? "+" : ""}${dPoor.toFixed(1)} điểm %`;
     if (delta > 0) {
-      banner.className = "sim-delta up";
-      banner.textContent = `Dự kiến tăng +${delta} điểm (từ ${curScore} lên ${newScore}, hạng ${res.predicted_label}).`;
+      box.className = "sim-delta up";
+      box.textContent = `Điểm minh họa tăng +${delta} (${curScore} → ${newScore}) · P(Poor) đổi ${dPoorStr} · Nhãn chuẩn: ${newStd} · ${flowShort}.`;
     } else if (delta < 0) {
-      banner.className = "sim-delta down";
-      banner.textContent = `Cảnh báo giảm ${delta} điểm (từ ${curScore} xuống ${newScore}, hạng ${res.predicted_label}).`;
+      box.className = "sim-delta down";
+      box.textContent = `Điểm minh họa giảm ${delta} (${curScore} → ${newScore}) · P(Poor) đổi ${dPoorStr} · Nhãn chuẩn: ${newStd} · ${flowShort}.`;
     } else {
-      banner.className = "sim-delta";
-      banner.textContent = `Điểm dự kiến giữ ổn định ở mức ${newScore} (hạng ${res.predicted_label}).`;
+      box.className = "sim-delta";
+      box.textContent = `Điểm minh họa giữ ổn định ở mức ${newScore} · P(Poor) đổi ${dPoorStr} · Nhãn chuẩn: ${newStd} · ${flowShort}.`;
     }
   } catch (err) {
     console.error("Simulation error:", err);
@@ -817,13 +864,13 @@ async function applySimToProfile() {
 function showBatchError(msg) {
   const el = document.getElementById("p-batch-error");
   el.textContent = msg;
-  el.className = "alert-banner error";
+  el.className = "alert-strip error";
 }
 
 function hideBatchError() {
   const el = document.getElementById("p-batch-error");
   el.textContent = "";
-  el.className = "alert-banner";
+  el.className = "alert-strip";
 }
 
 async function uploadPortalBatch() {
@@ -887,7 +934,7 @@ function renderPortalBatch(d) {
         <td>${escapeHtml(OCC_VI[r.Occupation_Cleaned] || r.Occupation_Cleaned)}</td>
         <td class="tabular">${fmtMoney(r.Outstanding_Debt_Cleaned)}</td>
         <td class="tabular">${Number(r.Interest_Rate_Cleaned)}%</td>
-        <td><span class="tag ${escapeHtml(r.Predicted_Credit_Score)}">${escapeHtml(r.Predicted_Credit_Score)}</span></td>
+        <td><span class="tag ${escapeHtml(r.Standard_Label || r.Predicted_Credit_Score)}">${escapeHtml(r.Standard_Label || r.Predicted_Credit_Score)}</span></td>
         <td class="tabular">${(Number(r.Prob_Poor) * 100).toFixed(1)}%</td>
         <td class="tabular">${(Number(r.Prob_Good) * 100).toFixed(1)}%</td>
         <td><span class="tag ${fCls}">${escapeHtml(r.Underwriting_Flow)}</span></td>

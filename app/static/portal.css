@@ -249,7 +249,7 @@ button {
   padding: 2px;
 }
 
-.curr-btn {
+.curr-btn, .theme-btn {
   border: none;
   background: transparent;
   color: #94a3b8;
@@ -260,9 +260,15 @@ button {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.curr-btn.active {
+.curr-btn.active, .theme-btn.active {
   background: #ffffff;
   color: var(--vault);
+}
+
+.scope-inline-note {
+  margin-top: 4px;
+  font-size: 0.76rem !important;
+  color: var(--muted) !important;
 }
 
 .system-status {
@@ -1373,7 +1379,7 @@ tbody tr:hover { background: #f9fafc; }
   background: var(--poor-bg);
 }
 
-.alert-banner {
+.alert-strip {
   display: none;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
@@ -1382,7 +1388,7 @@ tbody tr:hover { background: #f9fafc; }
   font-weight: 500;
   line-height: 1.5;
 }
-.alert-banner.error {
+.alert-strip.error {
   display: block;
   background: var(--poor-bg);
   color: #8f1d14;
@@ -1702,6 +1708,40 @@ tbody tr:hover { background: #f9fafc; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   DARK THEME (Tối — High-Contrast Vault Slate)
+   ========================================================================== */
+[data-theme="dark"] {
+  --canvas: #0a111c;
+  --surface: #111c2d;
+  --surface-muted: #162338;
+  --vault: #08101b;
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #22324a;
+  --line-strong: #324766;
+  --emerald: #10b981;
+  --emerald-hover: #059669;
+  --emerald-tint: rgba(16, 185, 129, 0.14);
+  --emerald-border: rgba(16, 185, 129, 0.35);
+  --good: #34d399;
+  --good-bg: rgba(16, 185, 129, 0.15);
+  --good-line: rgba(52, 211, 153, 0.35);
+  --std: #fbbf24;
+  --std-bg: rgba(245, 158, 11, 0.15);
+  --std-line: rgba(251, 191, 36, 0.35);
+  --poor: #f87171;
+  --poor-bg: rgba(239, 68, 68, 0.16);
+  --poor-line: rgba(248, 113, 113, 0.35);
+}
+
+[data-theme="dark"] tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+[data-theme="dark"] .gauge-score-num { fill: #f8fafc; }
+[data-theme="dark"] .gauge-tick-label { fill: #94a3b8; }
+[data-theme="dark"] .preset-btn.active { background: #10b981; border-color: #10b981; color: #062118; }
+[data-theme="dark"] .alert-strip.error { color: #fecaca; }
 
 @media print {
   .sidebar, .mobile-bar, .mobile-tabs, .profile-toolbar, .head-actions, .no-print, .workspace-footer {

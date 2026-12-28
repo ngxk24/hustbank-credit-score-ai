@@ -97,6 +97,31 @@
       "Amount_invested_monthly": 920.46,
       "Payment_Behaviour": "Low_spent_Small_value_payments",
       "Monthly_Balance": 337.4
+    },
+    "Borderline": {
+      "Age": 44,
+      "Occupation": "Lawyer",
+      "Month": "May",
+      "Annual_Income": 33714.38,
+      "Monthly_Inhand_Salary": 2918.53,
+      "Num_Bank_Accounts": 10,
+      "Num_Credit_Card": 10,
+      "Interest_Rate": 15,
+      "Num_of_Loan": 9,
+      "Type_of_Loan": "Mortgage Loan, Auto Loan, Payday Loan",
+      "Delay_from_due_date": 27,
+      "Num_of_Delayed_Payment": 20,
+      "Changed_Credit_Limit": 15.09,
+      "Num_Credit_Inquiries": 6,
+      "Credit_Mix": "Bad",
+      "Outstanding_Debt": 3086.29,
+      "Credit_Utilization_Ratio": 28.07,
+      "Credit_History_Months": 24,
+      "Payment_of_Min_Amount": "Yes",
+      "Total_EMI_per_month": 235.28,
+      "Amount_invested_monthly": 326.08,
+      "Payment_Behaviour": "Low_spent_Medium_value_payments",
+      "Monthly_Balance": 20.5
     }
   },
   "benchmark_15": [
@@ -458,7 +483,7 @@
       "Infer_ms_per_1000": 0.87,
       "Infer_ms_per_sample": 0.0009,
       "Model_Size_MB": 0.5,
-      "Notes": "Champion Model: ĐẠT ĐỈNH Accuracy (70,66%), Macro-F1 (0,6852), ROC-AUC (0,8644) & Chi phí thấp nhất toàn bảng (494,3/1k KH)!"
+      "Notes": "Champion Model: đạt đỉnh Accuracy (70,66%), Macro-F1 (0,6852), ROC-AUC (0,8644); chi phí 497,7/1k KH (giảm xuống 409,2 khi bật Cost-Aware Bayes)"
     }
   ],
   "split_comparison": [
