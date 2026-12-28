@@ -3,13 +3,16 @@ let CURRENT_GROUND_TRUTH = null; // { actual_label, customer_id, record_id } whe
 let SESSION_TESTS = 0;
 let SESSION_HITS = 0;
 
-// Tab navigation
+// Tab navigation (synced across desktop sidebar and mobile tabs)
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    const targetTab = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === targetTab);
+    });
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    const panel = document.getElementById("tab-" + targetTab);
+    if (panel) panel.classList.add("active");
   });
 });
 
@@ -170,7 +173,7 @@ function renderSingleResult(d) {
     <div class="result-banner ${d.predicted_label}">
       <div class="result-score">CREDIT SCORE: ${d.predicted_label.toUpperCase()}</div>
       <div class="result-flow">${d.flow_title}</div>
-      <div class="result-meta">Chế độ: <strong>${d.decision_mode}</strong> · Thời gian suy luận + TreeSHAP: <strong>${d.latency_ms} ms</strong></div>
+      <div class="result-meta">Chế độ: <strong>${d.decision_mode}</strong> | Thời gian suy luận và TreeSHAP: <strong>${d.latency_ms} ms</strong></div>
     </div>
 
     <div style="margin-bottom:13px;">

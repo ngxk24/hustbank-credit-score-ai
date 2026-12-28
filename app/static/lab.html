@@ -3,312 +3,360 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HUSTBank Credit Score Intelligence — Giao diện Test &amp; Đóng gói (Nhóm 1 · MI4064)</title>
+  <title>HUSTBank Credit Score Intelligence | So sánh 15 Mô hình &amp; Kiểm định</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <h1>HUSTBank Credit Score Intelligence</h1>
-      <p>Sản phẩm Đóng gói &amp; Giao diện Test Mô hình Phân loại Điểm Tín dụng — Mã đề tài 1 (Nhóm 02 người · MI4064)</p>
-    </div>
-    <div class="badges">
-      <span class="badge" id="hdr-model">Champion: I 1.1 XGBoost</span>
-      <span class="badge ok" id="hdr-acc">Accuracy: --</span>
-      <span class="badge ok" id="hdr-auc">ROC-AUC: --</span>
-      <a class="badge link" href="/">🏦 Cổng Ngân hàng Thực tế (/)</a>
-      <a class="badge link" href="/docs" target="_blank">Swagger API Docs ↗</a>
-    </div>
-  </header>
 
-  <main class="container">
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="single">1. Giao diện Test &amp; Giả lập What-If (Live SHAP)</button>
-      <button class="tab-btn" data-tab="batch">2. Test theo lô CSV (Tự lọc dữ liệu bẩn)</button>
-      <button class="tab-btn" data-tab="benchmark">3. Bảng 15 mô hình tăng dần &amp; Biểu đồ phân tích</button>
-      <button class="tab-btn" data-tab="business">4. Đóng gói sản phẩm, Nghiệp vụ &amp; SLA (Mục 22–25)</button>
+<div class="app-shell">
+  <!-- UNIFIED VAULT NAVY SIDEBAR -->
+  <aside class="sidebar" aria-label="Điều hướng phòng thí nghiệm">
+    <a class="sidebar-brand" href="/">
+      <div class="brand-seal" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/><path d="M5 21V9"/><path d="M9 21V9"/><path d="M15 21V9"/><path d="M19 21V9"/><path d="M2 9l10-6 10 6"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">HUSTBank</div>
+        <div class="brand-sub">Model Risk Lab</div>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div>
+        <div class="nav-section-label">Kiểm định mô hình</div>
+        <div class="nav-list">
+          <button type="button" class="tab-btn active" data-tab="single">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span>Kiểm thử Holdout</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="batch">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Làm sạch CSV theo lô</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="benchmark">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span>So sánh 15 Mô hình</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="business">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Đóng gói &amp; SLA</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-section-label">Chuyển ứng dụng</div>
+        <div class="nav-list">
+          <a class="nav-item" href="/">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Cổng Ngân hàng số</span>
+          </a>
+          <a class="nav-item" href="/docs" target="_blank" rel="noopener">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>Swagger API Docs</span>
+          </a>
+        </div>
+      </div>
     </nav>
 
-    <!-- TAB 1: SINGLE TEST & WHAT-IF -->
-    <section id="tab-single" class="tab-panel active">
-      <div class="grid-2">
-        <div class="card">
-          <h2>
-            <span>Kiểm thử hồ sơ khách hàng &amp; Giả lập kịch bản</span>
-            <span id="session-score" style="font-size:0.8rem; color:var(--accent); font-weight:700;"></span>
-          </h2>
+    <div class="sidebar-footer">
+      <div class="metric-chip" id="hdr-model">Champion: I 1.1 XGBoost</div>
+      <div class="metric-chip" id="hdr-acc">Acc: 70.66%</div>
+      <div class="metric-chip" id="hdr-auc">ROC-AUC: 0.8644</div>
+    </div>
+  </aside>
 
-          <div class="toolbar-box">
-            <div class="preset-bar">
-              <span>Test tập Holdout thật:</span>
-              <select id="holdout-filter" class="select-inline">
-                <option value="any">Nhãn bất kỳ</option>
-                <option value="Good">Chỉ lấy hồ sơ Good</option>
-                <option value="Standard">Chỉ lấy hồ sơ Standard</option>
-                <option value="Poor">Chỉ lấy hồ sơ Poor</option>
-              </select>
-              <button type="button" class="btn btn-navy" onclick="loadRandomHoldout()">🎲 Lấy ngẫu nhiên 1 hồ sơ Holdout (Đối chiếu nhãn thật)</button>
-            </div>
-            <div class="preset-bar">
-              <span>Hồ sơ mẫu nhanh:</span>
-              <button type="button" class="btn btn-good" onclick="loadPreset('Good')">Mẫu GOOD</button>
-              <button type="button" class="btn btn-std" onclick="loadPreset('Standard')">Mẫu STANDARD</button>
-              <button type="button" class="btn btn-poor" onclick="loadPreset('Poor')">Mẫu POOR</button>
-            </div>
-            <div class="preset-bar">
-              <span>Giả lập What-If:</span>
-              <button type="button" class="btn btn-whatif" onclick="applyWhatIf('shock_debt')">⚡ +2.500 USD Dư nợ &amp; +12% Lãi suất</button>
-              <button type="button" class="btn btn-whatif" onclick="applyWhatIf('shock_delay')">⚡ +25 ngày trễ hạn &amp; Trả tối thiểu</button>
-              <button type="button" class="btn btn-whatif" onclick="applyWhatIf('improve')">✨ Cải thiện hồ sơ (Nợ thấp, trả đúng hạn)</button>
-            </div>
-          </div>
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <header class="mobile-bar">
+      <span class="brand-title">HUSTBank Model Lab</span>
+      <a href="/">Về Cổng Ngân hàng</a>
+    </header>
 
-          <form id="single-form">
-            <div class="form-grid">
-              <div class="field"><label>Tuổi (Age)</label><input type="number" name="Age" value="34" step="1" required /></div>
-              <div class="field">
-                <label>Nghề nghiệp (BLS Benchmark)</label>
-                <select name="Occupation">
-                  <option>Accountant</option><option>Architect</option><option>Developer</option>
-                  <option>Doctor</option><option selected>Engineer</option><option>Entrepreneur</option>
-                  <option>Journalist</option><option>Lawyer</option><option>Manager</option>
-                  <option>Mechanic</option><option>Media_Manager</option><option>Musician</option>
-                  <option>Scientist</option><option>Teacher</option><option>Writer</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Tháng đánh giá (FRED Macro)</label>
-                <select name="Month">
-                  <option>January</option><option>February</option><option>March</option><option>April</option>
-                  <option>May</option><option>June</option><option>July</option><option selected>August</option>
-                  <option>September</option><option>October</option><option>November</option><option>December</option>
-                </select>
-              </div>
+    <nav class="mobile-tabs" aria-label="Chuyển mục kiểm định trên di động">
+      <button type="button" class="mobile-tab tab-btn active" data-tab="single">Kiểm thử Holdout</button>
+      <button type="button" class="mobile-tab tab-btn" data-tab="batch">Làm sạch CSV</button>
+      <button type="button" class="mobile-tab tab-btn" data-tab="benchmark">15 Mô hình</button>
+      <button type="button" class="mobile-tab tab-btn" data-tab="business">Đóng gói &amp; SLA</button>
+    </nav>
 
-              <div class="field"><label>Thu nhập năm (USD)</label><input type="number" name="Annual_Income" value="65000" step="0.01" required /></div>
-              <div class="field"><label>Lương thực nhận/tháng (USD)</label><input type="number" name="Monthly_Inhand_Salary" value="5200" step="0.01" required /></div>
-              <div class="field"><label>Số dư cuối tháng (USD)</label><input type="number" name="Monthly_Balance" value="480" step="0.01" required /></div>
-
-              <div class="field"><label>Dư nợ hiện tại (USD)</label><input type="number" name="Outstanding_Debt" value="780" step="0.01" required /></div>
-              <div class="field"><label>Lãi suất vay (%)</label><input type="number" name="Interest_Rate" value="9" step="0.5" required /></div>
-              <div class="field"><label>Tỷ lệ dùng hạn mức (%)</label><input type="number" name="Credit_Utilization_Ratio" value="28.5" step="0.1" required /></div>
-
-              <div class="field"><label>Số ngày trễ hạn</label><input type="number" name="Delay_from_due_date" value="6" step="1" required /></div>
-              <div class="field"><label>Số lần thanh toán chậm</label><input type="number" name="Num_of_Delayed_Payment" value="4" step="1" required /></div>
-              <div class="field"><label>Số lượt tra cứu tín dụng</label><input type="number" name="Num_Credit_Inquiries" value="3" step="1" required /></div>
-
-              <div class="field"><label>Số tài khoản ngân hàng</label><input type="number" name="Num_Bank_Accounts" value="3" step="1" required /></div>
-              <div class="field"><label>Số thẻ tín dụng</label><input type="number" name="Num_Credit_Card" value="4" step="1" required /></div>
-              <div class="field"><label>Số lượng khoản vay</label><input type="number" name="Num_of_Loan" value="2" step="1" required /></div>
-
-              <div class="field"><label>Lịch sử tín dụng (Tháng)</label><input type="number" name="Credit_History_Months" value="240" step="1" required /></div>
-              <div class="field"><label>Trả góp EMI/tháng (USD)</label><input type="number" name="Total_EMI_per_month" value="140" step="0.01" required /></div>
-              <div class="field"><label>Đầu tư hàng tháng (USD)</label><input type="number" name="Amount_invested_monthly" value="260" step="0.01" required /></div>
-
-              <div class="field"><label>Biến động hạn mức (%)</label><input type="number" name="Changed_Credit_Limit" value="8.5" step="0.01" required /></div>
-              <div class="field">
-                <label>Cơ cấu tín dụng (Credit Mix)</label>
-                <select name="Credit_Mix">
-                  <option selected>Good</option><option>Standard</option><option>Bad</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Chỉ trả mức tối thiểu?</label>
-                <select name="Payment_of_Min_Amount">
-                  <option selected>No</option><option>Yes</option><option>NM</option>
-                </select>
-              </div>
-
-              <div class="field span-2">
-                <label>Hành vi thanh toán (Payment Behaviour)</label>
-                <select name="Payment_Behaviour">
-                  <option value="High_spent_Large_value_payments">Chi tiêu cao — Thanh toán giá trị lớn</option>
-                  <option value="High_spent_Medium_value_payments" selected>Chi tiêu cao — Thanh toán giá trị vừa</option>
-                  <option value="High_spent_Small_value_payments">Chi tiêu cao — Thanh toán giá trị nhỏ</option>
-                  <option value="Low_spent_Large_value_payments">Chi tiêu thấp — Thanh toán giá trị lớn</option>
-                  <option value="Low_spent_Medium_value_payments">Chi tiêu thấp — Thanh toán giá trị vừa</option>
-                  <option value="Low_spent_Small_value_payments">Chi tiêu thấp — Thanh toán giá trị nhỏ</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Các loại khoản vay</label>
-                <input type="text" name="Type_of_Loan" value="Auto Loan, Personal Loan" />
-              </div>
-            </div>
-
-            <div class="form-footer">
-              <label class="toggle-label">
-                <input type="checkbox" id="cost-aware-toggle" onchange="submitSingleForm()" />
-                Bật chế độ phòng thủ rủi ro tối ưu chi phí (Cost-Aware Bayes — giảm 46% tổn thất)
-              </label>
-              <button type="submit" class="btn btn-primary">Chấm điểm &amp; Giải thích SHAP</button>
-            </div>
-          </form>
-        </div>
-
+    <main class="workspace-inner">
+      <div class="page-head">
         <div>
-          <div class="card" id="single-result-card">
-            <h2><span>Kết quả Chấm điểm, Đối chiếu &amp; Live TreeSHAP</span></h2>
+          <h1>Phòng thí nghiệm kiểm định 15 Mô hình Phân lớp</h1>
+          <p>Đánh giá độc lập trên 2.500 khách hàng mới (20.000 bản ghi Holdout) không rò rỉ dữ liệu.</p>
+        </div>
+        <div class="head-badges">
+          <span class="badge-pill good">5-Fold Group CV AUC: 0,8679</span>
+          <span class="badge-pill">Cost-Aware: -46,0% tổn thất</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: HOLDOUT TESTER -->
+      <section id="tab-single" class="tab-panel active">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>Kiểm thử hồ sơ độc lập &amp; đối chiếu nhãn thực tế</span>
+            </div>
+
+            <div class="holdout-bar">
+              <strong style="font-size:0.82rem; color:var(--ink);">Bốc mẫu Holdout:</strong>
+              <select id="holdout-filter" aria-label="Lọc theo nhãn thực tế">
+                <option value="ALL">Ngẫu nhiên mọi hạng</option>
+                <option value="Good">Chỉ nhãn Good</option>
+                <option value="Standard">Chỉ nhãn Standard</option>
+                <option value="Poor">Chỉ nhãn Poor</option>
+              </select>
+              <button type="button" class="btn-primary" style="min-height:36px; padding:6px 14px;" onclick="loadRandomHoldout()">
+                Bốc hồ sơ mới
+              </button>
+              <span class="session-score" id="session-score">Phiên test Holdout: chưa chạy</span>
+            </div>
+
+            <div class="preset-bar">
+              <button type="button" class="preset-btn good" onclick="loadPreset('Good')">Mẫu chuẩn Good</button>
+              <button type="button" class="preset-btn std" onclick="loadPreset('Standard')">Mẫu chuẩn Standard</button>
+              <button type="button" class="preset-btn poor" onclick="loadPreset('Poor')">Mẫu chuẩn Poor</button>
+            </div>
+
+            <div class="whatif-bar">
+              <span>Thử kịch bản nhạy cảm:</span>
+              <button type="button" class="whatif-btn" onclick="applyWhatIf('shock_debt')">Tăng dư nợ +2.500 USD &amp; lãi +12%</button>
+              <button type="button" class="whatif-btn" onclick="applyWhatIf('shock_delay')">Trễ hạn +25 ngày</button>
+              <button type="button" class="whatif-btn" onclick="applyWhatIf('improve')">Tối ưu hồ sơ về chuẩn Good</button>
+            </div>
+
+            <form id="single-form">
+              <div class="form-grid">
+                <div class="field"><label>Tuổi (Age)</label><input type="number" name="Age" value="35" min="14" max="100" required /></div>
+                <div class="field">
+                  <label>Nghề nghiệp (Occupation)</label>
+                  <select name="Occupation">
+                    <option>Scientist</option><option>Engineer</option><option>Developer</option>
+                    <option>Doctor</option><option>Lawyer</option><option>Architect</option>
+                    <option>Accountant</option><option>Teacher</option><option>Manager</option>
+                    <option>Entrepreneur</option><option>Media_Manager</option><option>Journalist</option>
+                    <option>Mechanic</option><option>Musician</option><option>Writer</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Tháng sao kê (Month)</label>
+                  <select name="Month">
+                    <option>January</option><option>February</option><option>March</option><option>April</option>
+                    <option>May</option><option>June</option><option>July</option><option selected>August</option>
+                  </select>
+                </div>
+                <div class="field"><label>Thu nhập năm (USD)</label><input type="number" step="0.01" name="Annual_Income" value="65000" required /></div>
+                <div class="field"><label>Lương thực nhận / tháng</label><input type="number" step="0.01" name="Monthly_Inhand_Salary" value="5200" required /></div>
+                <div class="field"><label>Tổng dư nợ (USD)</label><input type="number" step="0.01" name="Outstanding_Debt" value="950" required /></div>
+                <div class="field"><label>Lãi suất vay (%)</label><input type="number" step="0.5" name="Interest_Rate" value="12" min="1" max="50" required /></div>
+                <div class="field"><label>Số ngày trễ hạn TB</label><input type="number" name="Delay_from_due_date" value="8" min="0" max="90" required /></div>
+                <div class="field"><label>Số lần trả chậm</label><input type="number" name="Num_of_Delayed_Payment" value="4" min="0" max="40" required /></div>
+                <div class="field"><label>Số thẻ tín dụng</label><input type="number" name="Num_Credit_Card" value="4" min="0" max="15" required /></div>
+                <div class="field"><label>Số tài khoản NH</label><input type="number" name="Num_Bank_Accounts" value="3" min="0" max="15" required /></div>
+                <div class="field"><label>Số khoản vay</label><input type="number" name="Num_of_Loan" value="2" min="0" max="15" required /></div>
+                <div class="field"><label>Số lượt tra cứu mới</label><input type="number" name="Num_Credit_Inquiries" value="3" min="0" max="30" required /></div>
+                <div class="field"><label>Thâm niên tín dụng (tháng)</label><input type="number" name="Credit_History_Months" value="220" min="1" max="600" required /></div>
+                <div class="field"><label>Tỷ lệ dùng thẻ (%)</label><input type="number" step="0.1" name="Credit_Utilization_Ratio" value="31.5" required /></div>
+                <div class="field"><label>Biến động hạn mức (%)</label><input type="number" step="0.1" name="Changed_Credit_Limit" value="6.5" required /></div>
+                <div class="field"><label>Trả góp EMI / tháng</label><input type="number" step="0.01" name="Total_EMI_per_month" value="150" required /></div>
+                <div class="field"><label>Đầu tư hàng tháng</label><input type="number" step="0.01" name="Amount_invested_monthly" value="210" required /></div>
+                <div class="field"><label>Số dư cuối tháng</label><input type="number" step="0.01" name="Monthly_Balance" value="460" required /></div>
+                <div class="field">
+                  <label>Cơ cấu tín dụng (Credit_Mix)</label>
+                  <select name="Credit_Mix">
+                    <option value="Good">Good</option><option value="Standard" selected>Standard</option><option value="Bad">Bad</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Chỉ trả tối thiểu?</label>
+                  <select name="Payment_of_Min_Amount">
+                    <option value="No">No</option><option value="Yes">Yes</option><option value="NM">NM</option>
+                  </select>
+                </div>
+                <div class="field" style="grid-column: span 2;">
+                  <label>Hành vi thanh toán (Payment_Behaviour)</label>
+                  <select name="Payment_Behaviour">
+                    <option value="High_spent_Large_value_payments">Chi tiêu cao — Thanh toán lớn</option>
+                    <option value="High_spent_Medium_value_payments" selected>Chi tiêu cao — Thanh toán TB</option>
+                    <option value="High_spent_Small_value_payments">Chi tiêu cao — Thanh toán nhỏ</option>
+                    <option value="Low_spent_Large_value_payments">Chi tiêu thấp — Thanh toán lớn</option>
+                    <option value="Low_spent_Medium_value_payments">Chi tiêu thấp — Thanh toán TB</option>
+                    <option value="Low_spent_Small_value_payments">Chi tiêu thấp — Thanh toán nhỏ</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Loại khoản vay</label>
+                  <input type="text" name="Type_of_Loan" value="Auto Loan, Mortgage Loan" />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <label class="toggle-wrap">
+                  <input type="checkbox" id="cost-aware-toggle" />
+                  <span>Bật Cost-Aware Bayes (giảm 46% chi phí rủi ro)</span>
+                </label>
+                <button type="submit" class="btn-primary">Chạy mô hình &amp; TreeSHAP</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Kết quả phân lớp &amp; Giải thích TreeSHAP</span>
+            </div>
             <div id="gt-comparison-slot"></div>
-            <div id="single-result-body" class="placeholder">
-              Nhấn <strong>Chấm điểm &amp; Giải thích SHAP</strong> hoặc bấm <strong>Lấy ngẫu nhiên 1 hồ sơ Holdout</strong> để kiểm thử trực tiếp.
+            <div id="single-result-body">
+              <p class="subtitle">Chọn hồ sơ Holdout hoặc nhấn Chạy mô hình để xem phân tích chi tiết.</p>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 2: BATCH CSV -->
-    <section id="tab-batch" class="tab-panel">
-      <div class="card">
-        <h2><span>Test chấm điểm theo lô CSV &amp; Tự động lọc dữ liệu bẩn</span></h2>
-        <p style="font-size:0.87rem; color:var(--muted); margin-bottom:14px;">
-          Hỗ trợ tải lên tệp CSV dữ liệu bẩn nguyên gốc (chứa <code>_</code>, <code>-500</code>, <code>!@9#%8</code>, <code>__10000__</code>, thiếu giá trị như <code>archive/test.csv</code>). Hệ thống tự động thống kê số lỗi đã sửa sạch, dự đoán hàng loạt và xuất kết quả.
-        </p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <input type="file" id="batch-file" accept=".csv" />
-          <button class="btn btn-primary" onclick="uploadBatch()">Chạy test tệp CSV đã chọn</button>
-          <button class="btn btn-good" onclick="runSampleBatch()">⚡ Test ngay 50 hồ sơ bẩn mẫu (từ test.csv)</button>
-          <a class="btn" href="/api/sample-batch" download>Tải tệp CSV mẫu 50 dòng</a>
-          <a class="btn btn-navy" id="btn-download-batch" href="/api/download-last-batch" style="display:none;">⬇ Tải kết quả CSV đã chấm</a>
-        </div>
-      </div>
-
-      <div class="card" id="batch-output-card" style="display:none;">
-        <h2><span>Kết quả tự làm sạch dữ liệu bẩn &amp; Phân luồng danh mục</span></h2>
-        <div class="kpi-strip" id="batch-clean-kpis"></div>
-        <div class="kpi-strip" id="batch-kpis"></div>
-        <div class="table-wrap" style="max-height:430px;">
-          <table id="batch-table">
-            <thead>
-              <tr>
-                <th>ID</th><th>Customer_ID</th><th>Tháng</th><th>Nghề (đã sạch)</th>
-                <th>Dư nợ sạch</th><th>Lãi suất</th><th>Dự đoán</th>
-                <th>P(Poor)</th><th>P(Std)</th><th>P(Good)</th><th>Luồng phê duyệt</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: BENCHMARK 15 MODELS & CHARTS -->
-    <section id="tab-benchmark" class="tab-panel">
-      <div class="card">
-        <h2><span>Bảng đối sánh 15 mô hình kế thừa — Accuracy tăng dần 15/15 bước (Holdout 2.500 KH mới)</span></h2>
-        <div class="kpi-strip" id="cv-kpis"></div>
-        <div class="table-wrap">
-          <table id="bench-table">
-            <thead>
-              <tr>
-                <th>STT</th><th>Mã bản</th><th>Tên mô hình</th><th>Họ</th>
-                <th>Accuracy</th><th>Macro-F1</th><th>Recall (Poor)</th>
-                <th>ROC-AUC</th><th>Chi phí / 1k KH</th><th>Giảm CP (%)</th>
-                <th>Train (s)</th><th>Infer (ms/1k)</th><th>Size (MB)</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2><span>Chứng minh chống Data Leakage: So sánh 3 chiến lược chia tập (XGBoost)</span></h2>
-        <div class="table-wrap">
-          <table id="split-table">
-            <thead>
-              <tr>
-                <th>Chiến lược chia tập</th><th>Số dòng Train</th><th>Số dòng Test</th>
-                <th>Số KH trùng lặp</th><th>Accuracy</th><th>Macro-F1</th><th>ROC-AUC</th><th>Recall (Poor)</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2><span>Thư viện Biểu đồ Phân tích 300 DPI (Nhấn vào ảnh để mở kích thước đầy đủ)</span></h2>
-        <div class="gallery-grid">
-          <div class="gallery-item">
-            <h4>1. Tiến trình 15 mô hình tăng dần Accuracy &amp; ROC-AUC</h4>
-            <a href="/figures/08_benchmark_15_models.png" target="_blank"><img src="/figures/08_benchmark_15_models.png" alt="15 models" /></a>
+      <!-- TAB 2: BATCH DIRTY DATA -->
+      <section id="tab-batch" class="tab-panel">
+        <div class="card">
+          <div class="card-title">
+            <span>Kiểm định đường ống tự động làm sạch &amp; chấm lô CSV thô</span>
           </div>
-          <div class="gallery-item">
-            <h4>2. Top 15 đặc trưng quan trọng nhất theo TreeSHAP</h4>
-            <a href="/figures/13_shap_global_importance.png" target="_blank"><img src="/figures/13_shap_global_importance.png" alt="SHAP global" /></a>
-          </div>
-          <div class="gallery-item">
-            <h4>3. Ma trận nhầm lẫn: Baseline A 1.0 vs Champion I 1.1</h4>
-            <a href="/figures/09_confusion_matrix_comparison.png" target="_blank"><img src="/figures/09_confusion_matrix_comparison.png" alt="Confusion matrix" /></a>
-          </div>
-          <div class="gallery-item">
-            <h4>4. Đường cong ROC đa lớp &amp; So sánh phát hiện lớp Poor</h4>
-            <a href="/figures/10_roc_auc_multiclass.png" target="_blank"><img src="/figures/10_roc_auc_multiclass.png" alt="ROC AUC" /></a>
-          </div>
-          <div class="gallery-item">
-            <h4>5. Thống kê cặp lỗi &amp; Phân tích lỗi theo phân khúc (Mục 6)</h4>
-            <a href="/figures/12_error_analysis_summary.png" target="_blank"><img src="/figures/12_error_analysis_summary.png" alt="Error analysis" /></a>
-          </div>
-          <div class="gallery-item">
-            <h4>6. Giải thích SHAP cục bộ: Hồ sơ Poor vs Hồ sơ Good</h4>
-            <a href="/figures/14_shap_local_cases.png" target="_blank"><img src="/figures/14_shap_local_cases.png" alt="SHAP local" /></a>
+          <p class="subtitle">
+            Tệp mẫu chứa dữ liệu bẩn nguyên bản từ tập 100.000 hồ sơ (thiếu giá trị, ký tự thừa "_", chuỗi nhiễu "!@9#%8", ngoại lai). Hệ thống tự làm sạch và xuất báo cáo đầy đủ.
+          </p>
+          <div class="upload-zone">
+            <input type="file" id="batch-file" accept=".csv" />
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" onclick="uploadBatch()">Tải lên &amp; Chấm điểm</button>
+              <button type="button" class="btn-secondary" onclick="runSampleBatch()">Chạy thử 50 hồ sơ thô</button>
+              <a class="btn-secondary" href="/api/sample-batch" download>Tải tệp CSV mẫu</a>
+              <a class="btn-primary" id="btn-download-batch" href="/api/download-last-batch" style="display:none;">Xuất kết quả CSV</a>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- TAB 4: PACKAGING, BUSINESS & SLA -->
-    <section id="tab-business" class="tab-panel">
-      <div class="card">
-        <h2><span>Kiến trúc Đóng gói Sản phẩm (Checklist Mục 22)</span></h2>
-        <div class="pkg-grid">
-          <div class="pkg-item"><strong>Gói mô hình nén:</strong><br/><code>outputs/models/champion_bundle.joblib</code> (~0,85 MB — đóng gói trọn vẹn Preprocessor + XGBoost I 1.1 + Cost Matrix).</div>
-          <div class="pkg-item"><strong>Dịch vụ REST API + UI:</strong><br/><code>app/main.py</code> (FastAPI + Uvicorn + TreeSHAP live + Swagger <code>/docs</code>).</div>
-          <div class="pkg-item"><strong>Triển khai &amp; Tái lập:</strong><br/><code>requirements.txt</code>, <code>Dockerfile</code> và bộ khởi chạy 1-click <code>start_webapp.bat</code>.</div>
-          <div class="pkg-item"><strong>Kiểm thử tự động:</strong><br/><code>python src/test_webapp.py</code> kiểm tra toàn bộ endpoint trước khi quay Video Demo 5–10 phút.</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2><span>Ngữ cảnh ứng dụng &amp; Quy trình nghiệp vụ ngân hàng (Checklist Mục 23–24)</span></h2>
-        <div class="kpi-strip">
-          <div class="kpi-box"><div class="k-lbl">Địa chỉ ứng dụng</div><div class="k-val" style="font-size:0.93rem;">Khối Bán lẻ &amp; Trung tâm Thẩm định Tín dụng Ngân hàng (HUSTBank)</div></div>
-          <div class="kpi-box"><div class="k-lbl">Người sử dụng 1</div><div class="k-val" style="font-size:0.93rem;">Chuyên viên QHKH (RM) &amp; Cán bộ thẩm định (Underwriter)</div></div>
-          <div class="kpi-box"><div class="k-lbl">Người sử dụng 2</div><div class="k-val" style="font-size:0.93rem;">Chuyên viên Quản trị Rủi ro danh mục (Risk Analyst)</div></div>
-          <div class="kpi-box"><div class="k-lbl">Tích hợp hệ thống</div><div class="k-val" style="font-size:0.93rem;">REST API FastAPI -> Hệ thống khởi tạo khoản vay (LOS)</div></div>
-        </div>
-        <div class="workflow-grid">
-          <div class="wf-card green">
-            <h3>Luồng Xanh — Good (P_Good ≥ 55%)</h3>
-            <p>Phê duyệt tự động (Straight-Through Processing) trong vài phút, đề xuất hạn mức thẻ tín dụng cao và biểu lãi suất ưu đãi cho khách hàng có năng lực trả nợ tốt.</p>
-          </div>
-          <div class="wf-card yellow">
-            <h3>Luồng Vàng — Standard</h3>
-            <p>Phê duyệt hạn mức tiêu chuẩn, yêu cầu bổ sung chứng từ thu nhập hoặc kiểm tra thêm lịch sử trả nợ nếu tỷ lệ DTI vượt ngưỡng cảnh báo.</p>
-          </div>
-          <div class="wf-card red">
-            <h3>Luồng Đỏ — Poor (hoặc P_Poor ≥ 40%)</h3>
-            <p>Chuyển thẩm định chuyên sâu, yêu cầu tài sản bảo đảm hoặc từ chối cấp mới; kích hoạt cảnh báo sớm với khách hàng hiện hữu để hạ hạn mức kịp thời.</p>
+        <div class="card" id="batch-output-card" style="margin-top:18px; display:none;">
+          <div class="card-title"><span>Thống kê tự động làm sạch &amp; Phân luồng thẩm định</span></div>
+          <div class="kpi-strip" id="batch-clean-kpis"></div>
+          <div class="kpi-strip" id="batch-kpis"></div>
+          <div class="table-wrap">
+            <table id="batch-table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Mã KH</th><th>Tháng</th><th>Nghề (đã sạch)</th><th>Dư nợ</th><th>Lãi suất</th>
+                  <th>Dự báo</th><th>XS Poor</th><th>XS Standard</th><th>XS Good</th><th>Luồng duyệt</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <h2><span>Nghiệm thu điều kiện ứng dụng thực tế — SLA Production Readiness (Checklist Mục 25)</span></h2>
-        <div class="table-wrap">
-          <table id="sla-table">
-            <thead>
-              <tr><th>Tiêu chí nghiệm thu thực tế</th><th>Ngưỡng yêu cầu (SLA)</th><th>Kết quả thực đo Champion I 1.1</th><th>Trạng thái</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+      <!-- TAB 3: 15-MODEL BENCHMARK -->
+      <section id="tab-benchmark" class="tab-panel">
+        <div class="card">
+          <div class="card-title">
+            <span>Bảng so sánh 15 Mô hình có độ chính xác tăng dần (Group Holdout 20.000 dòng)</span>
+          </div>
+          <div class="kpi-strip" id="cv-kpis"></div>
+          <div class="table-wrap">
+            <table id="bench-table">
+              <thead>
+                <tr>
+                  <th>STT</th><th>Phiên bản</th><th>Tên Mô hình</th><th>Họ thuật toán</th>
+                  <th>Accuracy</th><th>Macro-F1</th><th>Recall Poor</th><th>ROC-AUC</th>
+                  <th>Chi phí / 1k</th><th>Giảm chi phí</th><th>Train (s)</th><th>Suy luận (ms/1k)</th><th>Dung lượng (MB)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <script src="/static/app.js"></script>
+        <div class="card" style="margin-top:18px;">
+          <div class="card-title"><span>Chứng minh chống rò rỉ dữ liệu: Group Split vs Random Split</span></div>
+          <p class="subtitle">
+            Random Split làm độ chính xác tăng ảo lên ~81% do trùng lặp cùng mã khách hàng giữa tập huấn luyện và tập kiểm thử. Nhóm chuẩn hóa toàn bộ đánh giá bằng Group Split theo Customer_ID (0 khách hàng trùng lặp).
+          </p>
+          <div class="table-wrap">
+            <table id="split-table">
+              <thead>
+                <tr>
+                  <th>Chiến lược chia dữ liệu</th><th>Số dòng Train</th><th>Số dòng Test</th><th>KH trùng lặp</th>
+                  <th>Accuracy</th><th>Macro-F1</th><th>ROC-AUC</th><th>Recall Poor</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-title"><span>Hệ thống 6 biểu đồ kiểm chứng khoa học dữ liệu</span></div>
+          <div class="fig-grid">
+            <div class="fig-card"><img src="/figures/08_benchmark_15_models.png" alt="Biểu đồ 15 mô hình" loading="lazy" /><div class="fig-cap">1. Lộ trình 15 mô hình tăng dần độ chính xác trên tập Holdout</div></div>
+            <div class="fig-card"><img src="/figures/09_confusion_matrix_comparison.png" alt="So sánh Ma trận nhầm lẫn" loading="lazy" /><div class="fig-cap">2. So sánh Ma trận nhầm lẫn: Chuẩn Argmax vs Cost-Aware Bayes</div></div>
+            <div class="fig-card"><img src="/figures/10_roc_auc_multiclass.png" alt="Đường cong ROC-AUC đa lớp" loading="lazy" /><div class="fig-cap">3. Đường cong ROC-AUC đa lớp OvR (0,8644) của XGBoost I 1.1</div></div>
+            <div class="fig-card"><img src="/figures/13_shap_global_importance.png" alt="Giải thích toàn cục TreeSHAP" loading="lazy" /><div class="fig-cap">4. Giải thích toàn cục TreeSHAP — Mức độ đóng góp từng đặc trưng</div></div>
+            <div class="fig-card"><img src="/figures/15_pr_lift_and_tradeoff.png" alt="Precision-Recall và Lift Chart" loading="lazy" /><div class="fig-cap">5. Đường cong Precision-Recall, Biểu đồ Lift 2,71× và Đánh đổi chi phí</div></div>
+            <div class="fig-card"><img src="/figures/16_calibration_and_ablation.png" alt="Hiệu chuẩn xác suất và Ablation" loading="lazy" /><div class="fig-cap">6. Kiểm định hiệu chuẩn xác suất (Calibration) và Phân tích Ablation</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PACKAGING & SLA -->
+      <section id="tab-business" class="tab-panel">
+        <div class="card">
+          <div class="card-title"><span>Đối chiếu Cam kết chất lượng (SLA) so với Yêu cầu nghiệp vụ</span></div>
+          <div class="table-wrap">
+            <table id="sla-table">
+              <thead>
+                <tr><th>Tiêu chí kiểm định</th><th>Ngưỡng yêu cầu</th><th>Kết quả thực tế (XGBoost I 1.1)</th><th>Trạng thái</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-title"><span>Kiến trúc đóng gói sản phẩm (Production Packaging)</span></div>
+          <div class="arch-grid">
+            <div class="arch-card">
+              <h4>1. Gói nhị phân khép kín (0,50 MB)</h4>
+              <p>Đóng gói đồng bộ mô hình XGBoost, bộ xử lý dữ liệu bẩn, bảng chuẩn thu nhập BLS, ma trận chi phí và phiên bản thư viện vào <code>champion_bundle.joblib</code>.</p>
+            </div>
+            <div class="arch-card">
+              <h4>2. Dịch vụ REST API thời gian thực</h4>
+              <p>FastAPI hỗ trợ OpenAPI/Swagger tại <code>/docs</code>, kiểm tra chặt chẽ kiểu dữ liệu Pydantic, độ trễ suy luận kèm TreeSHAP dưới 45 ms.</p>
+            </div>
+            <div class="arch-card">
+              <h4>3. Khởi chạy độc lập bằng Docker</h4>
+              <p>Triển khai 24/7 trên hạ tầng đám mây với bộ nhớ thấp (&lt; 360 MB RAM), hỗ trợ giám sát sức khỏe qua <code>/api/health</code>.</p>
+            </div>
+          </div>
+          <div class="code-block">
+# Chạy kiểm thử toàn bộ hệ thống tự động:<br/>
+python src/test_webapp.py<br/><br/>
+# Đóng gói và chạy qua Docker Container:<br/>
+docker build -t hustbank-credit-ai . &amp;&amp; docker run -p 8000:8000 hustbank-credit-ai
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="workspace-footer">
+      <span>HUSTBank Credit Score Intelligence — MI4064 Khoa học dữ liệu ứng dụng (Nhóm 01)</span>
+      <span>Champion: XGBoost I 1.1 | Holdout 20.000 hồ sơ | 0% rò rỉ dữ liệu</span>
+    </footer>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
 </body>
 </html>
