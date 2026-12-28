@@ -1738,6 +1738,9 @@ tbody tr:hover { background: #f9fafc; }
 }
 
 [data-theme="dark"] tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+[data-theme="dark"] .ledger-dial-pane { background: linear-gradient(180deg, #111c2d 0%, #0d1626 100%); }
+[data-theme="dark"] .gauge-svg path:first-child { stroke: #243652; }
+[data-theme="dark"] .gauge-dot { fill: #111c2d; }
 [data-theme="dark"] .gauge-score-num { fill: #f8fafc; }
 [data-theme="dark"] .gauge-tick-label { fill: #94a3b8; }
 [data-theme="dark"] .preset-btn.active { background: #10b981; border-color: #10b981; color: #062118; }

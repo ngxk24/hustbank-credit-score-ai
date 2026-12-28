@@ -479,8 +479,12 @@ function renderOverview(profile, result) {
 
   document.getElementById("ov-score-num").textContent = score;
   const bandEl = document.getElementById("ov-band-label");
-  bandEl.textContent = `${meta.label} (${stdLabel})`;
-  bandEl.setAttribute("fill", meta.color);
+  bandEl.textContent = `${TIER_VI[stdLabel] || meta.label} (${stdLabel})`;
+  const stdColor = stdLabel === "Good" ? "#0f6d4f" : stdLabel === "Standard" ? "#9a5b13" : "#b42318";
+  bandEl.setAttribute("fill", stdColor);
+  arcEl.setAttribute("stroke", stdColor);
+  arcEl.style.stroke = stdColor;
+  if (dotEl) dotEl.setAttribute("stroke", stdColor);
 
   const tierChip = document.getElementById("ov-tier-chip");
   tierChip.className = `tier-badge ${stdLabel}`;

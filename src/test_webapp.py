@@ -114,8 +114,8 @@ def main() -> None:
             f"| flow {res_b0['flow_code']}->{res_b1['flow_code']} | SHAP invariant=True | {res_b1['latency_ms']}ms"
         )
         assert b"alert-banner" not in html and b"sim-delta-banner" not in html and b"adv-banner" not in html
-        assert b"portal.css?v=2.1" in html and b"portal.js?v=2.1" in html
-        print("[PASS] AdBlock safety & cache-busting ?v=2.1 verified on /")
+        assert b"portal.css?v=2.2" in html and b"portal.js?v=2.2" in html
+        print("[PASS] AdBlock safety & cache-busting ?v=2.2 verified on /")
 
         # Test batch dirty-data auto-cleaning & scoring (Standard + Cost-Aware)
         code, batch_res = http_post_json("/api/predict-sample-batch")
